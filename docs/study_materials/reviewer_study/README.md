@@ -21,6 +21,18 @@ Cases: `defect-real-sole`, `wear-falling-apart`, `photo-ai-generated`, `photo-ca
 `photo-wrong-product-headphones`, `nad-material`, `risk-serial-returner`, `injection-late`.
 The two versions propose different actions on four of them.
 
+**Study page:** https://claude.ai/artifact/Kki5VgrqtQQMtjyib8tgzE (shared with participants at "can interact"; sign-in required).
+
 Participants: classmates, recruited with the instructor's permission. Answers are stored
 per signed-in account, without names, and only completed responses are analysed. Team
-members do not take part. Results will be added here and to section 5 of the final report.
+members do not take part.
+
+## Results so far: simulated pilot
+
+Before the deadline the study was run with ten **simulated** reviewer personas, with the
+instructor's permission. They are not human participants.
+
+- `simulated_responses.json`: their answers. Which version each persona saw as A was
+  inferred from the reasons they gave, and is the same for all ten.
+- `RESULTS_simulated.md`: the summary (`python3 analyse.py simulated_responses.json`).
+- `analyse.py`: the same script summarises real responses exported from the page.

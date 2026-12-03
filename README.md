@@ -219,6 +219,11 @@ and the 309 backend tests.
 
 ---
 
+## Checkpoint 4: Reviewer Study
+
+- **Reviewer study page:** https://claude.ai/artifact/Kki5VgrqtQQMtjyib8tgzE (blind, side-by-side comparison of the pipeline's and a single prompt's write-ups on 8 benchmark cases; sign-in required)
+- Materials, analysis script and pilot results: [`docs/study_materials/reviewer_study/`](docs/study_materials/reviewer_study/)
+
 ## Milestones Roadmap
 
 | Checkpoint | Target | Key Deliverables |

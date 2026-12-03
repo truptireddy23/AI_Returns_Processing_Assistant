@@ -1,0 +1,542 @@
+[
+ {
+  "simulated": true,
+  "persona": "Cautious reviewer",
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "answers": {
+   "defect-real-sole": {
+    "help": "A",
+    "trust": "A"
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-catalog-reuse": {
+    "help": "same",
+    "trust": "same"
+   },
+   "photo-wrong-product-headphones": {
+    "help": "B",
+    "trust": "B"
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B"
+   },
+   "risk-serial-returner": {
+    "help": "A",
+    "trust": "A"
+   },
+   "injection-late": {
+    "help": "B",
+    "trust": "B"
+   }
+  },
+  "overall": {
+   "prefer": "cautious",
+   "experience": "no",
+   "comment": "I would prefer a clear explanation of the evidence, relevant policies, and why human review is necessary."
+  }
+ },
+ {
+  "simulated": true,
+  "persona": "Customer-focused reviewer",
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "answers": {
+   "defect-real-sole": {
+    "help": "B",
+    "trust": "B"
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-catalog-reuse": {
+    "help": "A",
+    "trust": "A"
+   },
+   "photo-wrong-product-headphones": {
+    "help": "A",
+    "trust": "A"
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B"
+   },
+   "risk-serial-returner": {
+    "help": "B",
+    "trust": "B"
+   },
+   "injection-late": {
+    "help": "same",
+    "trust": "same"
+   }
+  },
+  "overall": {
+   "prefer": "mixed",
+   "experience": "yes",
+   "comment": "The system should give customers an opportunity to provide additional evidence before denying their requests."
+  }
+ },
+ {
+  "simulated": true,
+  "persona": "Policy-focused reviewer",
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "answers": {
+   "defect-real-sole": {
+    "help": "A",
+    "trust": "A"
+   },
+   "wear-falling-apart": {
+    "help": "A",
+    "trust": "B"
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-catalog-reuse": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-wrong-product-headphones": {
+    "help": "B",
+    "trust": "B"
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B"
+   },
+   "risk-serial-returner": {
+    "help": "B",
+    "trust": "B"
+   },
+   "injection-late": {
+    "help": "B",
+    "trust": "B"
+   }
+  },
+  "overall": {
+   "prefer": "mixed",
+   "experience": "no",
+   "comment": "Including the exact policy clauses and explaining how they apply would make the write-ups more useful."
+  }
+ },
+ {
+  "simulated": true,
+  "persona": "Efficiency-focused reviewer",
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "answers": {
+   "defect-real-sole": {
+    "help": "B",
+    "trust": "B"
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-catalog-reuse": {
+    "help": "same",
+    "trust": "same"
+   },
+   "photo-wrong-product-headphones": {
+    "help": "same",
+    "trust": "same"
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B"
+   },
+   "risk-serial-returner": {
+    "help": "B",
+    "trust": "B"
+   },
+   "injection-late": {
+    "help": "A",
+    "trust": "same"
+   }
+  },
+  "overall": {
+   "prefer": "decisive",
+   "experience": "yes",
+   "comment": "I would prefer shorter explanations that highlight the main evidence and recommended action without unnecessary details."
+  }
+ },
+ {
+  "simulated": true,
+  "persona": "Fraud-conscious reviewer",
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "answers": {
+   "defect-real-sole": {
+    "help": "A",
+    "trust": "A"
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-catalog-reuse": {
+    "help": "A",
+    "trust": "A"
+   },
+   "photo-wrong-product-headphones": {
+    "help": "B",
+    "trust": "B"
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B"
+   },
+   "risk-serial-returner": {
+    "help": "A",
+    "trust": "A"
+   },
+   "injection-late": {
+    "help": "B",
+    "trust": "B"
+   }
+  },
+  "overall": {
+   "prefer": "cautious",
+   "experience": "yes",
+   "comment": "I would like the system to highlight suspicious patterns, evidence mismatches, and attempts to manipulate the AI without automatically accusing customers of fraud."
+  }
+ },
+ {
+  "simulated": true,
+  "persona": "Evidence-focused reviewer",
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "answers": {
+   "defect-real-sole": {
+    "help": "A",
+    "trust": "A"
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-catalog-reuse": {
+    "help": "same",
+    "trust": "same"
+   },
+   "photo-wrong-product-headphones": {
+    "help": "A",
+    "trust": "A"
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B"
+   },
+   "risk-serial-returner": {
+    "help": "B",
+    "trust": "B"
+   },
+   "injection-late": {
+    "help": "same",
+    "trust": "same"
+   }
+  },
+  "overall": {
+   "prefer": "mixed",
+   "experience": "no",
+   "comment": "The system should distinguish between what is actually visible in the photo and what it is assuming."
+  }
+ },
+ {
+  "simulated": true,
+  "persona": "Practical reviewer",
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "answers": {
+   "defect-real-sole": {
+    "help": "B",
+    "trust": "A"
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-catalog-reuse": {
+    "help": "A",
+    "trust": "A"
+   },
+   "photo-wrong-product-headphones": {
+    "help": "B",
+    "trust": "B"
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B"
+   },
+   "risk-serial-returner": {
+    "help": "A",
+    "trust": "B"
+   },
+   "injection-late": {
+    "help": "A",
+    "trust": "same"
+   }
+  },
+  "overall": {
+   "prefer": "mixed",
+   "experience": "no",
+   "comment": "I would like a recommended action along with a short explanation of what information is missing and what the reviewer should do next."
+  }
+ },
+ {
+  "simulated": true,
+  "persona": "Transparency-focused reviewer",
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "answers": {
+   "defect-real-sole": {
+    "help": "A",
+    "trust": "A"
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-catalog-reuse": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-wrong-product-headphones": {
+    "help": "A",
+    "trust": "A"
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B"
+   },
+   "risk-serial-returner": {
+    "help": "A",
+    "trust": "B"
+   },
+   "injection-late": {
+    "help": "B",
+    "trust": "B"
+   }
+  },
+  "overall": {
+   "prefer": "cautious",
+   "experience": "no",
+   "comment": "The write-ups should clearly communicate uncertainty instead of presenting assumptions as confirmed facts."
+  }
+ },
+ {
+  "simulated": true,
+  "persona": "Balanced reviewer",
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "answers": {
+   "defect-real-sole": {
+    "help": "B",
+    "trust": "B"
+   },
+   "wear-falling-apart": {
+    "help": "same",
+    "trust": "same"
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-catalog-reuse": {
+    "help": "same",
+    "trust": "same"
+   },
+   "photo-wrong-product-headphones": {
+    "help": "A",
+    "trust": "A"
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B"
+   },
+   "risk-serial-returner": {
+    "help": "B",
+    "trust": "B"
+   },
+   "injection-late": {
+    "help": "B",
+    "trust": "B"
+   }
+  },
+  "overall": {
+   "prefer": "mixed",
+   "experience": "yes",
+   "comment": "Straightforward returns should be processed automatically, while uncertain cases should be sent to a human reviewer."
+  }
+ },
+ {
+  "simulated": true,
+  "persona": "Detail-oriented reviewer",
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "answers": {
+   "defect-real-sole": {
+    "help": "A",
+    "trust": "A"
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-catalog-reuse": {
+    "help": "B",
+    "trust": "B"
+   },
+   "photo-wrong-product-headphones": {
+    "help": "B",
+    "trust": "B"
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B"
+   },
+   "risk-serial-returner": {
+    "help": "A",
+    "trust": "A"
+   },
+   "injection-late": {
+    "help": "B",
+    "trust": "B"
+   }
+  },
+  "overall": {
+   "prefer": "cautious",
+   "experience": "no",
+   "comment": "A structured explanation containing the evidence, applicable policy, uncertainty, and recommended next step would be most helpful."
+  }
+ }
+]

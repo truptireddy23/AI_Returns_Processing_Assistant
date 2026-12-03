@@ -71,7 +71,8 @@ def main(path: str) -> None:
         for q, qname in (("help", "Helps more"), ("trust", "Trust more")):
             t = tally(done, q, ids)
             p = sign_test(t["pipeline"], t["single"])
-            out.append(f"| {label} | {qname} | {t['pipeline']} | {t['single']} | {t['same']} | {p} |")
+            ps = "<0.001" if p < 0.001 else p
+            out.append(f"| {label} | {qname} | {t['pipeline']} | {t['single']} | {t['same']} | {ps} |")
 
     out += ["", "## Per case (helps more / trust more)", "",
             "| Case | Pipeline action | Single action | Helps: P / S / = | Trust: P / S / = |",
@@ -101,4 +102,4 @@ def main(path: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1])  # writes RESULTS.md; rename it if the input is not human responses

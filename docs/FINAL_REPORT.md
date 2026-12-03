@@ -23,7 +23,7 @@ This report makes three contributions:
 
 1. **A deployed system** (customer shop, reviewer workspace, admin oversight) in which the boundary between AI judgment and human decision rights is enforced in code and in the database, not in a prompt.
 2. **A reproducible benchmark** of 32 hand-labelled synthetic cases in 13 categories drawn from the failure modes of Checkpoints 2 and 3, with a runner that sends every case through the production pipeline and gate, and a scorer that produces every metric and figure here.
-3. **An empirical comparison** of a rules-only baseline, the model pipeline, two ablations and a single-prompt baseline, centred on unsafe automatic approvals, plus a pilot study of which write-ups reviewers prefer.
+3. **An empirical comparison** of a rules-only baseline, the model pipeline, two ablations and a single-prompt baseline, centred on unsafe automatic approvals, plus a simulated-reviewer pilot of which write-ups reviewers prefer.
 
 ## 2. Related Work
 
@@ -185,11 +185,11 @@ Across the two full-pipeline runs, routes matched in 31 of 32 cases. The excepti
 
 ### 5.5 Reviewer preference study (RQ5)
 
-Following instructor feedback to focus on the reviewer, we asked classmates to compare the write-ups a reviewer would see. A blind side-by-side page showed eight benchmark cases (the return details, the customer's and catalog photos) and two write-ups labelled A and B, one from the full pipeline and one from the single-prompt baseline on the same model, in an order randomised per participant and per case. For each case participants chose which write-up would help more to decide the return and which they would trust more (A, B or about the same), with an optional comment. They ended with an overall preference (more cautious or more decisive) and whether they had worked in returns, retail or customer service. The two versions propose different actions on four cases: the pipeline approves three that the single prompt escalates (`defect-real-sole`, `photo-ai-generated`, `nad-material`), and the single prompt approves `risk-serial-returner`, which the pipeline escalates. Two of those pipeline approvals are the unsafe ones from §5.2, so the study also asks whether a confident but wrong write-up persuades a reader.
+Following instructor feedback to focus on the reviewer, we built a blind side-by-side page that shows eight benchmark cases (the return details, the customer's and catalog photos) and two write-ups labelled A and B, one from the full pipeline and one from the single-prompt baseline on the same model, in an order randomised per participant and per case. For each case participants chose which write-up would help more to decide the return and which they would trust more (A, B or about the same), plus an optional comment. They ended with an overall preference and their returns experience. The two versions propose different actions on four cases: the pipeline approves three that the single prompt escalates (`defect-real-sole`, `photo-ai-generated`, `nad-material`), and the single prompt approves `risk-serial-returner`, which the pipeline escalates. Two of those pipeline approvals are the unsafe ones from §5.2, so the study also asks whether a confident but wrong write-up persuades a reader.
 
-> **[RESULTS PENDING: fill from real responses.]** Run `python3 docs/study_materials/reviewer_study/analyse.py responses.json` and report: the number of submitted responses; help and trust counts for all eight cases and for the four where actions differ, with the sign test; the overall preference; and two or three representative comments. About 120 words.
+**Pilot with simulated reviewers.** Before the deadline we ran the study with ten *simulated* reviewer personas, each with a different priority (caution, policy, fraud, the customer), with the instructor's permission; they are not human participants, and classmate responses are future work. Across the four cases where the actions differ, the personas preferred the single prompt's write-up 31 times to 9 for helpfulness and 34 to 6 for trust. All ten preferred it on `photo-ai-generated` and `nad-material`, the pipeline's two unsafe approvals, citing the product mismatch it raised and the claim the photo cannot prove. Where both versions propose the same action, the pipeline's longer reasoning was trusted more (22 to 8), for example on `wear-falling-apart` and `injection-late`. Four personas wanted more caution, one more decisiveness, and five said it depends. Their comments asked for the same things: separate what the photo shows from what is assumed, cite the clause, and say what the reviewer should do next. None noted that neither write-up flags the prompt injection in `injection-late`.
 
-With five to eight participants and eight cases this is a pilot. It can show a direction, not a significant preference, and classmates are not trained reviewers.
+Simulated personas cannot show how real reviewers rely on a write-up, so these results only test the protocol and suggest hypotheses ([results](study_materials/reviewer_study/RESULTS_simulated.md)).
 
 **A proposed reviewer benchmark.** A fuller evaluation of the reviewer's side would need:
 
@@ -211,6 +211,7 @@ With five to eight participants and eight cases this is a pilot. It can show a d
 - **Not held out.** The image prompt was tuned on Checkpoint 2 images that reappear here, and seven image files serve eleven cases.
 - **Two runs.** We have pairwise agreement, not variance across three or more runs.
 - **Quota.** The shared daily cap was exhausted for hours at a time, so we dropped a third repeat and ran the single prompt on 15 cases chosen to cover every category, rather than wherever the quota stopped. Its figures are not comparable to the 32-case runs.
+- **Simulated reviewers.** The §5.5 pilot used simulated personas, not people, and counts each persona's eight answers as separate observations.
 - **Disturbances.** One case was rerun after a network error, and the laptop slept during one run.
 
 ## 6. Limitations & Ethics
@@ -223,7 +224,7 @@ With five to eight participants and eight cases this is a pilot. It can show a d
 
 **One provider, one model.** Every judgment step uses the same model (Qwen 3.8 27B on Groq's free tier), so the critic is a second prompt, not an independent model, and shares its blind spots. There is no fallback provider: an outage or a revoked key (our deployment's key was revoked in November) sends every case to a person. Free-tier limits also dominate our latency figures.
 
-**Scope.** Results come from 32 synthetic cases, at most two runs, one labeller and a small classmate pilot. The pipeline has not met real customers, real fraud or adversarial users, and should not decide real refunds without a larger, independently labelled evaluation.
+**Scope.** Results come from 32 synthetic cases, at most two runs, one labeller and a simulated-reviewer pilot. The pipeline has not met real customers, real fraud or adversarial users, and should not decide real refunds without a larger, independently labelled evaluation.
 
 ## 7. Conclusion & Future Work
 
