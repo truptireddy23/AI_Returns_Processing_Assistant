@@ -254,4 +254,23 @@ Visser, R., Peters, T. M., Scharlau, I., & Hammer, B. (2023). *Trust, distrust, 
 
 ## Appendices
 
-*To be written: prompt summary, labelling guide, second-rater agreement.*
+### Appendix A: Prompt summary
+
+All six prompts live in `app/prompts/`, each as its own versioned Markdown file with the model settings, the full system prompt, the output schema, and few-shot examples. `make sync-prompts` keeps the backend's packaged copy byte-for-byte identical, and `tests/backend/test_prompts.py` fails the build if they drift. All roles currently resolve to the same underlying model and provider (Qwen 3.8 27B via Groq, temperature 0) through one `CHAT_*` configuration in `.env` — "role" below is an illustrative label in the prompt document, not a separate model.
+
+| Prompt | Version | Role | Runs | Purpose |
+|---|---|---|---|---|
+| `policy.md` | v2 | `reason` | After the code-only data check, when eligibility isn't already settled by the return window or Final Sale | Eligibility against the policy clauses retrieved for this case (or the whole policy with no embedding provider configured) |
+| `image.md` | v2 | `vision` | When the return reason requires a photo and at least one was uploaded | Whether the photo plausibly shows this product, and whether it looks genuine |
+| `recommendation.md` | v1 | `reason` | After policy, photo, and the behaviour-risk score | Synthesizes the three into one proposal (approve / deny / escalate) and flags ambiguity |
+| `critic.md` | v1 | `critic` | After the recommendation, on every case | Independent, veto-only second pass — can force escalation, can never approve or deny on its own |
+| `chat.md` | v1 | `chat` | A customer posts a chat message, before any reviewer has replied in that thread | Drafts a reply grounded in the same retrieved policy clauses and the case's current facts |
+| `single_prompt.md` | v1 | `reason` (vision-capable) | CP4 benchmark only, `single_prompt` variant — never in the deployed app | One undecomposed call standing in for policy, photo, and recommendation together, with no critic and no behaviour score in its input (§5.3) |
+
+**Two prompts carry a version history worth noting.** `policy.md` v1 misread a sole separating from its upper two days after delivery as "sole wear" (P3) and answered "unclear"; v2 adds an explicit test for telling a defect from wear (what failed, and how soon) and states that photo evidence is a separate step's job. `image.md` v1 asked for a genuine/suspicious verdict directly and called the Checkpoint 2 AI-generated fake (`IMG-F`) "genuine"; v2 forces the model to transcribe visible text and describe the damage and scene *before* the verdict fields, which fixed that case in a three-trial smoke test — though §5.2 found the same verdict later failed on a different run of the full benchmark, so this fix is not as stable as that smoke test suggested.
+
+`single_prompt.md` is the only prompt not used by the deployed application; it exists solely to give RQ3 a naive, undecomposed baseline to compare the governed pipeline against, and is deliberately withheld the accumulated lessons in the other prompts (worked defect-vs-wear guidance, forced step-by-step photo observation, explicit ambiguity instructions) so that comparison is fair.
+
+### Appendix B: Labelling guide and second-rater agreement
+
+*To be written.*
