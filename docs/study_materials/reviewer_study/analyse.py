@@ -57,7 +57,7 @@ def main(path: str) -> None:
     same = [i for i in all_ids if i not in differ]
 
     out = [
-        "# Reviewer study results",
+        "# Reviewer study results" + (" (simulated pilot, not people)" if "simulated" in Path(path).name else ""),
         "",
         f"Submitted responses: **{n}** (of {len(docs)} started).",
         "",

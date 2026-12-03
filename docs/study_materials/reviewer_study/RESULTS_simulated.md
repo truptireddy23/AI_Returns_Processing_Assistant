@@ -1,4 +1,4 @@
-# Reviewer study results
+# Reviewer study results (simulated pilot, not people)
 
 Submitted responses: **10** (of 10 started).
 
