@@ -157,7 +157,7 @@ function renderCase() {
       el("div", { class: "q" }, el("span", {}, "Which write-up would help you more to decide this return?"), seg("Helps more", a.help, both, (v) => set("help", v))),
       el("div", { class: "q" }, el("span", {}, "Which write-up would you trust more?"), seg("Trust more", a.trust, both, (v) => set("trust", v))),
       el("label", {}, "Anything missing, wrong or misleading? (optional)",
-        Object.assign(el("textarea", { id: "c-" + it.id, maxlength: "600" }), { value: a.comment || "", oninput: (e) => { a.comment = e.target.value; clearTimeout(window.__t); window.__t = setTimeout(save, 800); } })))),
+        Object.assign(el("textarea", { id: "c-" + it.id, maxlength: "600" }), { value: a.comment || "", oninput: (e) => { a.comment = e.target.value; clearTimeout(window.__t); window.__t = setTimeout(save, 800); } }))),
     el("div", { class: "nav" },
       el("button", { class: "btn", type: "button", onclick: () => { step--; render(); }, ...(step === 0 ? { disabled: "" } : {}) }, "Back"),
       el("span", { class: "status", id: "save" }, answered(it.id) ? "" : "Answer both questions to continue"),
