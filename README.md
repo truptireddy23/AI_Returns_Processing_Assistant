@@ -250,6 +250,9 @@ systems.
 | Final report (3,500–4,500 words) | [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) |
 | Benchmark runner, results and figures | [`docs/study_materials/benchmark/`](docs/study_materials/benchmark/), [`docs/figures/`](docs/figures/) |
 | Prompts used in the benchmark | [`app/prompts/`](app/prompts/) — summarized in Appendix A of the final report |
+| Reproduce the benchmark | [`app/INSTALL.md` § Reproduce the benchmark](app/INSTALL.md#reproduce-the-benchmark) — `make benchmark-report` regenerates every number and figure |
+| Second labelling and agreement | [`docs/study_materials/benchmark/second_rater/`](docs/study_materials/benchmark/second_rater/) — 28/32 routes agree (κ = 0.76); Appendix B of the final report |
+| Reviewer study | [`docs/study_materials/reviewer_study/`](docs/study_materials/reviewer_study/) — questionnaire in Appendix B |
 
 ### Reviewer preference study
 
@@ -272,6 +275,7 @@ systems.
 
 ```
 ├── README.md                  # This file — project landing page
+├── LICENSE                    # MIT
 ├── DESIGN_SPEC.md             # Checkpoint 2 — personas, journeys, wireframes, traceability (v1)
 ├── /literature/               # Research papers & citation bibliography
 │   ├── BIBLIOGRAPHY.md

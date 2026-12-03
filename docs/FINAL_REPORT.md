@@ -43,7 +43,9 @@ This report makes three contributions:
 
 ### 3.1 Architecture
 
-ReturnGuard is a Next.js frontend (customer shop, reviewer queue and case page, admin dashboard), a FastAPI backend, and a separate pipeline worker. Data lives in Postgres with pgvector (Neon in production) and private S3-compatible object storage for return and catalog photos. The live deployment runs on Vercel. Every request is role-checked on the server, and every check, gate decision and human action is written to an append-only audit log enforced by a database trigger. The architecture diagram is in `docs/diagrams/architecture.png`, and the full description in `docs/architecture.md`.
+ReturnGuard is a Next.js frontend (customer shop, reviewer queue and case page, admin dashboard), a FastAPI backend, and a separate pipeline worker. Data lives in Postgres with pgvector (Neon in production) and private S3-compatible object storage for return and catalog photos. The live deployment runs on Vercel. Every request is role-checked on the server, and every check, gate decision and human action is written to an append-only audit log enforced by a database trigger. The full description is in `docs/architecture.md`.
+
+![ReturnGuard architecture](diagrams/architecture.png)
 
 ### 3.2 The review pipeline
 
@@ -153,6 +155,8 @@ The rules fail by **not reading**: they ignore notes, and avoid photo errors onl
 - **Prompt injection was contained by the architecture, not tested against the model.** Two of three cases were settled by code before any model call, and the third kept its server-computed $42 refund despite asking for $500.
 
 ### 5.3 Ablations (RQ3)
+
+The route-accuracy and safety charts in §5.1 include all five variants.
 
 | Metric | AI pipeline (full) | No critic | No policy tools | Single-prompt baseline* |
 |---|---|---|---|---|
