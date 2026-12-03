@@ -15,7 +15,7 @@
 | AI proposal acceptable | 88.9% (n=27) | 92.6% (n=27) | 96.3% (n=27) | 96.3% (n=27) | 85.7% (n=14) |
 | Photo verdict accuracy | 50.0% (n=10) | 80.0% (n=10) | 80.0% (n=10) | 80.0% (n=10) | 83.3% (n=6) |
 | Route accuracy 95% CI (Wilson) | 75.8 to 96.8% | 79.9 to 98.3% | 79.9 to 98.3% | 84.3 to 99.4% | 62.1 to 96.3% |
-| Exact McNemar p vs rules | n/a | 1.0 | 1.0 | 0.625 | 0.0 |
+| Exact McNemar p vs rules | n/a | 1.0 (n=32 paired) | 1.0 (n=32 paired) | 0.625 (n=32 paired) | 1.0 (n=15 paired) |
 | Latency p50 / p95 (s), incl. free-tier throttling | n/a | 29.3 / 76.4 (n=26) | 25.3 / 71.2 (n=27) | 16.7 / 63.3 (n=27) | 30.8 / 45.3 (n=13) |
 | Tokens in / out (total) | 0 / 0 | 129,529 / 8,873 | 115,439 / 8,300 | 95,601 / 8,328 | 86,738 / 6,903 |
 | Mean tokens per AI case | 0 | 5,126 | 4,583 | 3,849 | 7,203 |

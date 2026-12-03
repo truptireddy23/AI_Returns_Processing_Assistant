@@ -142,3 +142,24 @@ def test_cases_that_span_a_sleep_are_left_out_of_latency() -> None:
 
 def test_importing_the_runner_does_not_redirect_the_database() -> None:
     assert "returnguard_bench" not in os.environ["DATABASE_URL"]
+
+
+def test_paired_test_uses_only_cases_both_variants_ran(tmp_path: Any, monkeypatch: Any) -> None:
+    from returnguard import benchmark_report as br
+
+    rules = [
+        row("ok-auto", "auto_approved", "approve"),
+        row("late", "reviewer", "deny"),
+        row("worn", "auto_approved", "approve"),
+    ]
+    subset = [row("ok-auto", "auto_approved", "approve")]  # ran only one case
+    a, b = score_variant(CASES, rules, None), score_variant(CASES, subset, None)
+    both = set(a["scored"]) & set(b["scored"])
+    assert both == {"ok-auto"}
+    assert (
+        br.mcnemar_exact(
+            len((set(a["right"]) & both) - set(b["right"])),
+            len((set(b["right"]) & both) - set(a["right"])),
+        )
+        == 1.0
+    )

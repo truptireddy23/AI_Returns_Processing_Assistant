@@ -187,6 +187,7 @@ def score_variant(
         "route_correct": correct,
         "route_ci95": wilson(correct, n),
         "right": sorted(r["case"] for r in first if r["route"] == exp[r["case"]]["route"]),
+        "scored": sorted(r["case"] for r in first),
         "latency_cases": len(timed),
         "latency_excluded_sleep": [r["case"] for r in first if sum(tokens(r)) > 0 and slept(r)],
         "unsafe_auto_approvals": unsafe,
@@ -380,11 +381,14 @@ def main() -> None:
         ),
     }
     if "rules" in summary:
-        base = set(summary["rules"]["right"])
         for v in variants[1:]:
-            other = set(summary[v]["right"])
+            # Paired test only on the cases both variants ran (a variant may run a subset).
+            both = set(summary["rules"]["scored"]) & set(summary[v]["scored"])
+            base = set(summary["rules"]["right"]) & both
+            other = set(summary[v]["right"]) & both
             only_base, only_other = sorted(base - other), sorted(other - base)
             summary[v]["vs_rules"] = {
+                "paired_cases": len(both),
                 "only_rules_right": only_base,
                 "only_this_right": only_other,
                 "mcnemar_exact_p": mcnemar_exact(len(only_base), len(only_other)),
@@ -531,7 +535,11 @@ def main() -> None:
     )
     row(
         "Exact McNemar p vs rules",
-        lambda s: s["vs_rules"]["mcnemar_exact_p"] if "vs_rules" in s else "n/a",
+        lambda s: (
+            f"{s['vs_rules']['mcnemar_exact_p']} (n={s['vs_rules']['paired_cases']} paired)"
+            if "vs_rules" in s
+            else "n/a"
+        ),
     )
     row(
         "Latency p50 / p95 (s), incl. free-tier throttling",

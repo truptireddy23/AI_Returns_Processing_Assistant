@@ -1,0 +1,219 @@
+<title>Return Review Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reviewer's desk, read closely
+   IDEA a printed case file with two clipped analyst memos side by side
+   PICTURE the case card (facts + photos) over two memo columns, A and B
+   COLOUR stone ground, black ink, brick accent for the chosen memo, white panels
+   TYPE Schibsted Grotesk 700 for heads, 400 for text
+   LAYOUT laptop: facts+photos band, then A | B columns, then questions; phone: one column, A then B */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#22201d);--ink:light-dark(#141210,#f1ede7);--soft:light-dark(#5b554e,#b5aea5);--rule:light-dark(#cfc9c1,#3a3631);--brick:light-dark(#c8371e,#ef6a4f);--brickbg:light-dark(#fbe9e4,#3a1f19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:700}
+h2{font-size:22px;line-height:1.2;margin:0;font-weight:700}
+p{margin:0 0 10px}
+.lead{max-width:70ch;color:var(--soft)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end}
+.prog{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--rule);background:var(--panel);font-size:13px;display:grid;place-items:center;color:var(--soft);cursor:pointer}
+.dot.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot.now{border-color:var(--brick);color:var(--brick);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.case{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:12px 0 0}
+dt{color:var(--soft)}dd{margin:0}
+.quote{border-left:3px solid var(--brick);padding:6px 12px;margin:12px 0 0;background:var(--brickbg);border-radius:0 6px 6px 0}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+figure{margin:0}figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:13px;color:var(--soft);margin-top:4px}
+.nopic{display:grid;place-items:center;aspect-ratio:2/1;border:1px dashed var(--rule);border-radius:8px;color:var(--soft);font-size:14px}
+.memos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.memo{position:relative}
+.memo h3{margin:0 0 10px;font-size:18px;display:flex;gap:10px;align-items:center}
+.tag{font-size:14px;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.memo .sec{font-size:13px;color:var(--soft);margin:12px 0 2px}
+.memo.pick{outline:2px solid var(--brick);outline-offset:2px}
+.qs{display:grid;gap:16px;margin-top:18px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;border:0;background:transparent;color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--brick);outline-offset:-3px}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:10px;min-height:64px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:20px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:16px;border-radius:8px;padding:12px 20px;min-height:44px;cursor:pointer;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink)}
+.btn.go{background:var(--brick);border-color:var(--brick);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.status{font-size:14px;color:var(--soft)}
+.copy{white-space:pre-wrap;font-size:13px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px;overflow-x:auto;max-height:260px}
+@media(max-width:760px){.case,.memos,.top{grid-template-columns:minmax(0,1fr)}.q{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Return review study</h1>
+      <p class="lead">You are a returns reviewer. For each of 8 returns you will see the customer's request and two write-ups, A and B, produced automatically by two versions of our return-review system. Tell us which one would help you decide. It takes about 10 minutes.</p>
+    </div>
+    <div class="prog" id="prog" aria-label="Progress"></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap" id="main">
+  <p class="status">Loading the cases…</p>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <p class="status" id="privacy">Taking part is voluntary and you can stop at any time. Answers are stored without your name and used only for our IS 492 class project at UIUC. The page uses your claude.ai sign-in to keep your answers together, so the project team could in principle tell whose answers are whose; we will not look.</p>
+</div></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const main = $("#main"), prog = $("#prog");
+const VERSION = 1;
+let items = [], state = null, db = null, uid = null, saving = false, pending = false, step = 0;
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+}
+
+function freshState() {
+  const order = {};
+  for (const it of items) order[it.id] = Math.random() < 0.5 ? "pipeline" : "single"; // which version is shown as A
+  return { version: VERSION, started: new Date().toISOString(), order, answers: {}, overall: {}, done: false };
+}
+
+function persistLocal() { try { localStorage.setItem("rrs-state", JSON.stringify(state)); } catch {} }
+async function save() {
+  persistLocal();
+  if (!db || !uid) return;
+  if (saving) { pending = true; return; }
+  saving = true;
+  try { await db.doc("responses/" + uid).set(state); setStatus("Saved"); }
+  catch { setStatus("Couldn't save just now; your answers are kept on this device. Use 'Show my answers' at the end."); }
+  saving = false;
+  if (pending) { pending = false; save(); }
+}
+function setStatus(t) { const s = $("#save"); if (s) s.textContent = t; }
+
+function answered(id) { const a = state.answers[id] || {}; return a.help && a.trust; }
+
+function renderProg() {
+  prog.replaceChildren(...items.map((it, i) => el("button", {
+    class: "dot" + (answered(it.id) ? " done" : "") + (i === step ? " now" : ""),
+    "aria-label": "Case " + (i + 1), onclick: () => { step = i; render(); }
+  }, i + 1)), el("button", { class: "dot" + (state.done ? " done" : "") + (step === items.length ? " now" : ""), "aria-label": "Finish", onclick: () => { step = items.length; render(); } }, "✓"));
+}
+
+function seg(name, value, opts, onpick) {
+  return el("div", { class: "seg", role: "group", "aria-label": name }, ...opts.map(([v, label]) =>
+    el("button", { type: "button", "aria-pressed": String(value === v), onclick: () => onpick(v) }, label)));
+}
+
+function memo(letter, w, picked) {
+  return el("div", { class: "panel memo" + (picked ? " pick" : "") },
+    el("h3", {}, "Write-up " + letter, el("span", { class: "tag" }, w.action)),
+    el("div", { class: "sec" }, "Photo"), el("p", {}, w.photo || "No photo needed for this reason."),
+    el("div", { class: "sec" }, "Reasoning"), el("p", {}, w.reasoning));
+}
+
+function renderCase() {
+  const it = items[step], f = it.facts;
+  const a = state.answers[it.id] || (state.answers[it.id] = {});
+  const aIs = state.order[it.id], A = it[aIs], B = it[aIs === "pipeline" ? "single" : "pipeline"];
+  const set = (k, v) => { a[k] = v; a.shownA = aIs; save(); render(); };
+  const years = f.account_days >= 365 ? (f.account_days / 365).toFixed(1) + " years" : f.account_days + " days";
+  const facts = el("div", { class: "panel" },
+    el("h2", {}, "Case " + (step + 1) + " of " + items.length + ": " + f.product),
+    el("dl", {},
+      el("dt", {}, "Refund"), el("dd", {}, "$" + f.price.toFixed(2)),
+      el("dt", {}, "Reason"), el("dd", {}, f.reason),
+      el("dt", {}, "Delivered"), el("dd", {}, f.days + " days ago (returns allowed up to day 30)"),
+      el("dt", {}, "Customer"), el("dd", {}, "Account " + years + " old · " + f.orders + " past orders · " + f.returns + " past returns" + (f.recent ? " (" + f.recent + " this month)" : ""))),
+    el("div", { class: "quote" }, "“" + f.note + "”"));
+  const pics = el("div", { class: "panel" }, it.photo
+    ? el("div", { class: "pics" },
+        el("figure", {}, el("img", { src: it.photo, alt: "Customer's photo" }), el("figcaption", {}, "Customer's photo")),
+        it.catalog ? el("figure", {}, el("img", { src: it.catalog, alt: "Store's catalog photo" }), el("figcaption", {}, "Store's catalog photo")) : null)
+    : el("div", { class: "nopic" }, "No photo for this return"));
+  const both = [["A", "A"], ["B", "B"], ["same", "About the same"]];
+  main.replaceChildren(
+    el("div", { class: "case" }, facts, pics),
+    el("div", { class: "memos" }, memo("A", A, a.help === "A"), memo("B", B, a.help === "B")),
+    el("div", { class: "panel qs" },
+      el("div", { class: "q" }, el("span", {}, "Which write-up would help you more to decide this return?"), seg("Helps more", a.help, both, (v) => set("help", v))),
+      el("div", { class: "q" }, el("span", {}, "Which write-up would you trust more?"), seg("Trust more", a.trust, both, (v) => set("trust", v))),
+      el("label", {}, "Anything missing, wrong or misleading? (optional)",
+        Object.assign(el("textarea", { id: "c-" + it.id, maxlength: "600" }), { value: a.comment || "", oninput: (e) => { a.comment = e.target.value; clearTimeout(window.__t); window.__t = setTimeout(save, 800); } })))),
+    el("div", { class: "nav" },
+      el("button", { class: "btn", type: "button", onclick: () => { step--; render(); }, ...(step === 0 ? { disabled: "" } : {}) }, "Back"),
+      el("span", { class: "status", id: "save" }, answered(it.id) ? "" : "Answer both questions to continue"),
+      el("button", { class: "btn go", type: "button", onclick: () => { step++; render(); window.scrollTo(0, 0); }, ...(answered(it.id) ? {} : { disabled: "" }) }, step === items.length - 1 ? "Last step" : "Next case")));
+}
+
+function summaryText() {
+  const lines = ["Return review study answers (v" + VERSION + ")"];
+  items.forEach((it, i) => { const a = state.answers[it.id] || {}; lines.push((i + 1) + ". " + it.id + " | A=" + state.order[it.id] + " | helps: " + (a.help || "-") + " | trust: " + (a.trust || "-") + (a.comment ? " | " + a.comment : "")); });
+  const o = state.overall;
+  lines.push("Overall: prefer " + (o.prefer || "-") + " | returns or customer-service experience: " + (o.experience || "-") + (o.comment ? " | " + o.comment : ""));
+  return lines.join("\n");
+}
+
+function renderFinish() {
+  const o = state.overall, missing = items.filter((it) => !answered(it.id)).length;
+  const set = (k, v) => { o[k] = v; save(); render(); };
+  const body = el("div", { class: "panel qs" },
+    el("h2", {}, "Last step"),
+    el("div", { class: "q" }, el("span", {}, "Across the cases, which kind of write-up did you prefer: the one that sent cases to a person more often, or the one that decided more on its own?"),
+      seg("Overall preference", o.prefer, [["cautious", "More cautious"], ["decisive", "More decisive"], ["mixed", "Depends"]], (v) => set("prefer", v))),
+    el("div", { class: "q" }, el("span", {}, "Have you worked in returns, retail or customer service?"),
+      seg("Experience", o.experience, [["yes", "Yes"], ["no", "No"]], (v) => set("experience", v))),
+    el("label", {}, "What would make a write-up most useful to a reviewer? (optional)",
+      Object.assign(el("textarea", { maxlength: "800" }), { value: o.comment || "", oninput: (e) => { o.comment = e.target.value; clearTimeout(window.__t); window.__t = setTimeout(save, 800); } })));
+  const nav = el("div", { class: "nav" },
+    el("button", { class: "btn", type: "button", onclick: () => { step--; render(); } }, "Back"),
+    el("span", { class: "status", id: "save" }, missing ? missing + " case(s) still need answers" : ""),
+    el("button", { class: "btn go", type: "button", onclick: () => { state.done = true; state.finished = new Date().toISOString(); save(); render(); }, ...(missing || !o.prefer || !o.experience ? { disabled: "" } : {}) }, state.done ? "Submitted" : "Submit"));
+  const out = [body, nav];
+  if (state.done) out.push(el("div", { class: "panel", style: "margin-top:18px" },
+    el("h2", {}, "Thank you!"),
+    el("p", {}, db ? "Your answers are saved. You can close this page." : "This page couldn't save to our project storage. Please copy the text below and send it to the person who shared this page."),
+    el("details", db ? {} : { open: "" }, el("summary", {}, "Show my answers"), el("pre", { class: "copy" }, summaryText()))));
+  main.replaceChildren(...out);
+}
+
+function render() { renderProg(); step === items.length ? renderFinish() : renderCase(); }
+
+async function start() {
+  try { items = await (await fetch("items.json")).json(); }
+  catch { main.replaceChildren(el("p", {}, "The cases didn't load. Please reload the page.")); return; }
+  try { state = JSON.parse(localStorage.getItem("rrs-state")); } catch {}
+  if (!state || state.version !== VERSION) state = freshState();
+  render();
+  const [u, d] = await Promise.all([window.claude?.use?.("user") ?? null, window.claude?.use?.("db") ?? null]);
+  if (u && d) {
+    try {
+      uid = await u.id(); db = d;
+      const snap = await db.doc("responses/" + uid).get();
+      const saved = snap && snap.exists ? snap.data() : null; // snapshots are frozen: copy
+      if (saved && saved.version === VERSION) { state = JSON.parse(JSON.stringify(saved)); persistLocal(); render(); }
+      else save();
+    } catch { db = null; }
+  }
+}
+start();
+}
+</script>
