@@ -38,8 +38,10 @@ leather shoe of a different model. The labels treat them as the same kind of pro
 
 - Labels were drafted by one team member with AI assistance (the same AI tool that wrote the
   runner) before any model run, and were not changed after seeing results.
-- A second, independent labelling is pending. Label `labels_second_rater.csv` without opening
-  `cases.json` results or the `expected` fields.
+- A second team member relabelled all 32 cases, also with AI assistance, from a shuffled
+  sheet without the answers. Routes agree on 28/32 (Cohen's kappa 0.76); scored against the
+  second labels the rules reach 27/32 and the AI pipeline 26/32. Labels, script and full
+  comparison: `second_rater/` (`python3 second_rater/agreement.py` writes `AGREEMENT.md`).
 - `IMG-A/B/C/F` were used while developing version 2 of the image prompt, so the photo cases
   that use them are **not held out**.
 - `nad-material` and `photo-photoshop-meta` list "approve" as an acceptable AI proposal but
