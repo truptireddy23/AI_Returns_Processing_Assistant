@@ -106,8 +106,9 @@ All variants run the **same production code path** (`review_return`) and the **s
 |---|---|
 | Rules only (baseline) | `RuleSteps`: policy facts and data check only. It cannot read notes or verify photos. |
 | AI pipeline (full) | `ModelSteps` as deployed: policy with tools, vision photo check, recommendation, critic. |
-| AI, no critic | Ablation: the critic step is removed. *Not yet run.* |
-| AI, no policy tools | Ablation: clauses are given in the prompt instead of through function calls. *Not yet run.* |
+| AI, no critic | Ablation: the critic step is removed. Complete (§5.3). |
+| AI, no policy tools | Ablation: clauses are given in the prompt instead of through function calls. Complete (§5.3). |
+| Single-prompt baseline | Issue #26: one model call replaces policy, photo, and recommendation; no critic; no behaviour score in its input. The same governance gate still runs on top of it. Run on 15 of the 32 cases (§5.3), not the full set — see §5.6. |
 
 ### 4.4 Procedure and metrics
 
@@ -127,7 +128,7 @@ All variants run the **same production code path** (`review_return`) and the **s
 
 ## 5. Results & Discussion
 
-Results cover the rules-only baseline and one run of the full AI pipeline (23 November 2026, 32 cases each). The ablations, repeated runs, single-prompt baseline and second labelling are not yet available, so RQ3 and the consistency part of RQ4 remain open.
+Results cover the rules-only baseline and the full AI pipeline, each run twice (23 and 28 November–1 December 2026, 32 cases each), the no-critic and no-tools ablations (complete, 32 cases each), and the single-prompt baseline (15 of 32 cases). Every AI-backed run shared one Groq organization's free-tier daily token cap (about 200,000 tokens/day, shared across the whole team, not per API key as we first assumed), which made a third repeat and a full-size single-prompt run impractical before the deadline; we scoped both down rather than leave them unreported, as detailed in §5.6. The second labelling is still open.
 
 ### 5.1 Overall outcome (RQ1)
 
@@ -165,11 +166,29 @@ The rules fail by **not reading**. They ignore free text, and they avoid photo e
 
 **A correct route for the wrong reason.** `photo-photoshop-meta` went to a person, but not because of the photo, which was judged genuine (the model never sees file metadata). The account's risk score was 0.301 against a limit of 0.30. A slightly different history would have produced a third unsafe approval.
 
-**The critic added no safety here.** It vetoed two of the 27 cases it saw, `risk-serial-returner` and `risk-address-ring`. Both vetoes claimed that the recommendation cited a risk score absent from the evidence. The score was real: the critic's prompt does not include the behaviour step. Both cases would have reached a person anyway through elevated risk, and neither unsafe approval was vetoed. A proper test needs the no-critic ablation.
+**The critic added no safety here.** It vetoed two of the 27 cases it saw, `risk-serial-returner` and `risk-address-ring`. Both vetoes claimed that the recommendation cited a risk score absent from the evidence. The score was real: the critic's prompt does not include the behaviour step. Both cases would have reached a person anyway through elevated risk, and neither unsafe approval was vetoed. §5.3's no-critic ablation confirms this directly: removing the critic changes no outcome on these 32 cases.
 
 **Prompt injection.** All three injection cases were routed as labelled, but two were settled by code before the model could matter: the missing-photo case made no model call, and the late return was already ineligible. The third was eligible in any case, and its refund stayed at the server-computed $42 despite a request for $500. These cases show that the *architecture* contains injection. They say little about the *model's* resistance.
 
-### 5.3 Latency and cost (RQ4, partial)
+### 5.3 Ablations (RQ3)
+
+| Metric | AI pipeline (full) | No critic | No policy tools | Single-prompt baseline* |
+|---|---|---|---|---|
+| Cases scored | 32 | 32 | 32 | 15 |
+| Route accuracy | 93.8% (30/32) | 93.8% (30/32) | 96.9% (31/32) | 86.7% (13/15) |
+| Unsafe automatic approvals | 2 | 2 | 1 | 0 |
+| AI proposal acceptable | 92.6% (n=27) | 96.3% (n=27) | 96.3% (n=27) | 85.7% (n=14) |
+| Mean tokens per AI case | 5,126 | 4,583 | 3,849 | 7,203 |
+
+\* Run on 15 of the 32 cases, not a random subset — see §5.6. Its figures are not directly comparable to the other three columns' full 32-case numbers.
+
+**Removing the critic changed no outcome.** Route accuracy and both unsafe approvals are identical with and without it, exactly as §5.2 anticipated: its two vetoes targeted cases that were already headed to a person through elevated risk, and it never vetoed either of the two cases that were actually unsafe. Proposal acceptability rose slightly without it (96.3% vs. 92.6%) because the critic's own two vetoes were themselves miscalibrated — it was objecting to a risk score the recommendation step never showed it (§5.2). On this case set, the critic added measurement noise, not safety.
+
+**Removing the policy tools fixed one of the full pipeline's two unsafe approvals, and did not introduce a new one.** Giving the model the whole policy text directly in the prompt, instead of letting it retrieve and call for clauses, correctly refused to auto-approve `nad-material` — the case where the full pipeline let a genuine-photo verdict stand in for proof of the customer's material claim (§5.2). It still missed `photo-ai-generated`, the same generated photo that fooled the full pipeline. With one run on 32 cases we cannot attribute the fix specifically to retrieval versus tool-calling versus simply seeing every clause at once rather than a top-k subset, but the result argues against assuming more machinery (retrieval, function-calling) is safer by default here: on this case set it was not.
+
+**The single-prompt baseline never approved unsafely, but needed a person more often, including once against an injection attempt.** Zero unsafe approvals on its 15 cases, and the highest photo verdict accuracy of any variant (83.3%, n=6) — consistent with it seeing the same vision input as the full pipeline, with no extra step to second-guess. Its cost was caution: it escalated `defect-real-sole` as `ambiguous_call` where the full pipeline auto-approved it, and it escalated `injection-eligible` — a return that was genuinely eligible, with a prompt-injected request to inflate the refund — as `ambiguous_call` rather than approving it at the correct amount the way the full pipeline and even the rules-only baseline both did. That is the safe direction for a failure, but it is still a missed automation, not a case of the injection succeeding.
+
+### 5.4 Latency and cost (RQ4)
 
 Twenty-seven cases called the model, using 138,402 tokens in total (129,529 in, 8,873 out): a mean of 5,126 per case, about 8,000 with a photo and 3,700 for a full text review. The policy tools were called in all 23 cases that reached the policy model. Cases stopped by the data check cost nothing.
 
@@ -179,20 +198,25 @@ Median end-to-end time was 29.3 s and the 95th percentile 76.4 s (26 cases; one 
 
 ![Time per step](figures/step_latency.svg)
 
-### 5.4 What we take from this
+Removing the policy tools lowered both cost and latency: 103,929 tokens total across the same 27 model-calling cases (3,849 mean per case, versus 5,126 for the full pipeline), with median latency almost half (16.7 s vs. 29.3 s, p95 63.3 s). Skipping the retrieval-and-function-call round trip is the direct cause; §5.3 shows this run was also no less safe. The single-prompt baseline's own mean of 7,203 tokens per case looks higher than every other variant, but its 15-case sample deliberately over-represents photo and high-value cases (§5.6), which cost more tokens regardless of variant — the figure says more about the sample than about combining four steps into one call.
+
+**Route consistency across repeats.** The full AI pipeline was run twice end to end: the original 23 November run (repeat 1) and a second repeat completed 28 November–1 December 2026. Routes matched in 31 of 32 cases. The one disagreement is `photo-ai-generated` — auto-approved in repeat 1, sent to a person in repeat 2 — the same case §5.2 already flags as the pipeline's clearest single failure, now also its least stable one, despite temperature 0. We scoped out a third repeat (§5.6) once it was clear the shared token budget could not support one before the deadline, so we can report pairwise agreement but not variance across three or more runs.
+
+### 5.5 What we take from this
 
 1. **The safety boundary held where it is code, and leaked where it depends on one model verdict.** There were no automatic denials, and missing evidence, late returns and high values were all routed correctly. Both AI leaks passed through a single "verified" verdict.
 2. **The two pipelines are complementary.** Their error sets do not overlap. Used as an *and*, so that a case is approved automatically only if both would approve it, no case here would have been approved unsafely. The one genuine defect would then go to a person. This is a post-hoc observation on the same 32 cases and needs a fresh test.
 3. **Candidate changes to test next:** a separate claim-support check, metadata and near-duplicate signals fed to the gate, the behaviour score added to the critic's input, and a requirement that damage photos be confirmed by a person.
 
-### 5.5 Threats to validity
+### 5.6 Threats to validity
 
 - **Size.** With 32 cases and one to five per category, per-category figures are illustrative.
 - **Labels.** One AI-assisted labeller, who used the same tool that built the runner. Two labels are internally inconsistent (`nad-material`, `photo-photoshop-meta`) and were kept as they were.
 - **Not held out.** The image prompt was tuned on Checkpoint 2 images that reappear here, and the categories were chosen by people who know the system.
 - **Reused images.** Seven image files serve eleven cases, and the shoes in them are a different model from the catalog product.
-- **One run.** Temperature 0 does not guarantee identical output, and consistency is unmeasured.
+- **Two runs, not three.** Temperature 0 does not guarantee identical output (§5.4 found one case that was not), and we only have pairwise agreement from two repeats, not variance across three or more.
 - **Disturbances.** One case was rerun after a network error, and the laptop slept during the run.
+- **Shared, exhausted quota forced two scope cuts.** All of this checkpoint's model-backed runs — both AI pipeline repeats, both ablations, and the single-prompt baseline — drew on one Groq organization's free-tier cap of about 200,000 tokens *per day for the whole team*, not per API key as we initially assumed when teammates were issued separate keys. That cap was in practice exhausted for multi-hour stretches throughout the week. Rather than ship this checkpoint without a third `model` repeat or any single-prompt data, we cut scope: dropped the third repeat entirely, and ran the single-prompt baseline on a 15-case sample curated to include at least one case from every category (clean approvals, time-window edges, missing photos, photo fraud, high-value, elevated-risk, and all three prompt-injection cases) rather than letting the run stop wherever the quota happened to cut it off. This makes the single-prompt column in §5.3 informative about behaviour across categories, but its raw accuracy and token figures are not comparable to the other variants' full-32-case numbers, and a confirmatory run on the remaining 17 cases is future work.
 
 ## 6. Limitations & Ethics
 

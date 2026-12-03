@@ -1,0 +1,7 @@
+{
+ "variant": "model_no_critic",
+ "commit": "85f2054",
+ "model": "qwen/qwen3.8-27b",
+ "tools": true,
+ "stream": true
+}

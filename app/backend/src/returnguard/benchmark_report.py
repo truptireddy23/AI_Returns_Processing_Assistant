@@ -22,18 +22,20 @@ REPO = Path(__file__).resolve().parents[4]
 BENCH = REPO / "docs" / "study_materials" / "benchmark"
 FIG = REPO / "docs" / "figures"
 
-ORDER = ["rules", "model", "model_no_critic", "model_no_tools"]
+ORDER = ["rules", "model", "model_no_critic", "model_no_tools", "single_prompt"]
 LABEL = {
     "rules": "Rules only (baseline)",
     "model": "AI pipeline (full)",
     "model_no_critic": "AI pipeline, no critic",
     "model_no_tools": "AI pipeline, no policy tools",
+    "single_prompt": "Single-prompt baseline",
 }
 COLOR = {
     "rules": "#64748b",
     "model": "#4f46e5",
     "model_no_critic": "#0891b2",
     "model_no_tools": "#d97706",
+    "single_prompt": "#be185d",
 }
 ROUTES = ["auto_approved", "reviewer", "customer"]
 ROUTE_LABEL = {

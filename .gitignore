@@ -33,8 +33,11 @@ node_modules/
 app/storage/
 
 # Product photos are uploaded to Neon Object Storage (`make product-photos`),
-# not committed: they may be third-party images.
-Photos/
+# not committed: they may be third-party images. Anchored to the repo root: an
+# unanchored `Photos/` also matched docs/study_materials/benchmark/photos/ on a
+# case-insensitive filesystem (core.ignorecase=true, the macOS/Windows default),
+# silently blocking every benchmark photo from ever being committed.
+/Photos/
 
 # Vercel CLI project links
 .vercel
