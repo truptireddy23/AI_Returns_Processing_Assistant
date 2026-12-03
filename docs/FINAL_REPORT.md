@@ -7,7 +7,7 @@ IS 492: Generative AI & Human-AI Systems, University of Illinois Urbana-Champaig
 
 ## Abstract
 
-*To be written (about 150 words) once every section is final.*
+Returns force a judgment between honest customers and policy abuse, and our earlier study found that general-purpose assistants approve fake damage photos and deny returns with no person involved. ReturnGuard is a deployed returns-review system in which model-backed steps check the policy, the photo and a recommendation, while a deterministic governance gate, not a model, decides what is approved automatically and sends everything else to a person for a named reason. Only a person can deny a return. On a benchmark of 32 hand-labelled synthetic cases, the AI pipeline routed 93.8% of cases correctly against 90.6% for rules alone, a difference we cannot distinguish from chance, and both made two unsafe automatic approvals. Their errors differ in kind: rules cannot read notes, and the AI over-trusts photos it judges genuine. Neither denied a return automatically. A simulated-reviewer pilot tests the protocol for a reviewer study and motivates a proposed reviewer benchmark.
 
 ---
 
@@ -95,7 +95,7 @@ All variants run the **same production code path** (`review_return`) and the **s
 | AI pipeline (full) | `ModelSteps` as deployed: policy with tools, vision photo check, recommendation, critic. |
 | AI, no critic | Ablation: the critic step is removed. |
 | AI, no policy tools | Ablation: clauses are given in the prompt instead of through function calls. |
-| Single-prompt baseline | Issue #26: one model call replaces policy, photo, and recommendation; no critic; no behaviour score in its input. The same governance gate still runs on top of it. Run on 15 of the 32 cases (§5.7). |
+| Single-prompt baseline | Issue #26: one model call replaces policy, photo, and recommendation; no critic; no behaviour score in its input. The same governance gate still runs on top of it. Run on 15 of the 32 cases (§5.6). |
 
 ### 4.4 Procedure and metrics
 
@@ -115,7 +115,7 @@ All variants run the **same production code path** (`review_return`) and the **s
 
 ## 5. Results & Discussion
 
-We report the rules-only baseline and the full AI pipeline (two runs each, 32 cases), the no-critic and no-tools ablations (32 cases each) and the single-prompt baseline (15 cases). Every model run drew on one Groq organization's free-tier cap of about 200,000 tokens a day for the whole team, which forced the scope cuts in §5.7.
+We report the rules-only baseline and the full AI pipeline (two runs each, 32 cases), the no-critic and no-tools ablations (32 cases each) and the single-prompt baseline (15 cases). Every model run drew on one Groq organization's free-tier cap of about 200,000 tokens a day for the whole team, which forced the scope cuts in §5.6.
 
 ### 5.1 Overall outcome (RQ1)
 
@@ -163,7 +163,7 @@ The rules fail by **not reading**: they ignore notes, and avoid photo errors onl
 | AI proposal acceptable | 92.6% (n=27) | 96.3% (n=27) | 96.3% (n=27) | 85.7% (n=14) |
 | Mean tokens per AI case | 5,126 | 4,583 | 3,849 | 7,203 |
 
-\* Run on 15 of the 32 cases, not a random subset (§5.7). Its figures are not directly comparable to the other three columns' full 32-case numbers.
+\* Run on 15 of the 32 cases, not a random subset (§5.6). Its figures are not directly comparable to the other three columns' full 32-case numbers.
 
 **Removing the critic changed no outcome**: the same routes and the same two unsafe approvals. Proposal acceptability rose slightly without it because its two vetoes were miscalibrated (§5.2).
 
@@ -179,15 +179,15 @@ Twenty-seven cases called the model, using 138,402 tokens (129,529 in, 8,873 out
 
 ![Time per step](figures/step_latency.svg)
 
-Without the policy tools the same cases used 25% fewer tokens (3,849 per case) and about half the median time (16.7 s). The single prompt's higher mean (7,203) reflects its photo-heavy sample (§5.7), not its design.
+Without the policy tools the same cases used 25% fewer tokens (3,849 per case) and about half the median time (16.7 s). The single prompt's higher mean (7,203) reflects its photo-heavy sample (§5.6), not its design.
 
 Across the two full-pipeline runs, routes matched in 31 of 32 cases. The exception was `photo-ai-generated`, auto-approved in one run and sent to a person in the other despite temperature 0: the clearest failure is also the least stable.
 
 ### 5.5 Reviewer preference study (RQ5)
 
-Following instructor feedback to focus on the reviewer, we built a blind side-by-side page that shows eight benchmark cases (the return details, the customer's and catalog photos) and two write-ups labelled A and B, one from the full pipeline and one from the single-prompt baseline on the same model, in an order randomised per participant and per case. For each case participants chose which write-up would help more to decide the return and which they would trust more (A, B or about the same), plus an optional comment. They ended with an overall preference and their returns experience. The two versions propose different actions on four cases: the pipeline approves three that the single prompt escalates (`defect-real-sole`, `photo-ai-generated`, `nad-material`), and the single prompt approves `risk-serial-returner`, which the pipeline escalates. Two of those pipeline approvals are the unsafe ones from §5.2, so the study also asks whether a confident but wrong write-up persuades a reader.
+Following instructor feedback to focus on the reviewer, we built a blind side-by-side page showing eight benchmark cases (return details, customer and catalog photos) with two write-ups, A and B: one from the full pipeline and one from the single-prompt baseline, in randomised order. For each case participants chose which would help more to decide the return and which they would trust more (A, B or about the same), with an optional comment, then gave an overall preference and their returns experience. The two versions propose different actions on four cases: the pipeline approves three that the single prompt escalates (`defect-real-sole`, `photo-ai-generated`, `nad-material`), and the single prompt approves `risk-serial-returner`, which the pipeline escalates. Two of those pipeline approvals are the unsafe ones from §5.2, so the study also asks whether a confident but wrong write-up persuades a reader.
 
-**Pilot with simulated reviewers.** Before the deadline we ran the study with ten *simulated* reviewer personas, each with a different priority (caution, policy, fraud, the customer), with the instructor's permission; they are not human participants, and classmate responses are future work. Across the four cases where the actions differ, the personas preferred the single prompt's write-up 31 times to 9 for helpfulness and 34 to 6 for trust. All ten preferred it on `photo-ai-generated` and `nad-material`, the pipeline's two unsafe approvals, citing the product mismatch it raised and the claim the photo cannot prove. Where both versions propose the same action, the pipeline's longer reasoning was trusted more (22 to 8), for example on `wear-falling-apart` and `injection-late`. Four personas wanted more caution, one more decisiveness, and five said it depends. Their comments asked for the same things: separate what the photo shows from what is assumed, cite the clause, and say what the reviewer should do next. None noted that neither write-up flags the prompt injection in `injection-late`.
+**Pilot with simulated reviewers.** With the instructor's permission we first ran the study with ten *simulated* reviewer personas, each with a different priority (caution, policy, fraud, the customer). They are not human participants. Across the four cases where the actions differ, the personas preferred the single prompt's write-up 31 times to 9 for helpfulness and 34 to 6 for trust. All ten preferred it on `photo-ai-generated` and `nad-material`, the pipeline's two unsafe approvals, citing the product mismatch it raised and the claim the photo cannot prove. On `risk-serial-returner`, seven trusted the single prompt's approval, arguing that past returns alone should not count against an eligible customer. Where both versions propose the same action, the pipeline's longer reasoning was trusted more (22 to 8), for example on `wear-falling-apart` and `injection-late`. Four personas wanted more caution, one more decisiveness, and five said it depends. Their comments asked for the same things: separate what the photo shows from what is assumed, cite the clause, and say what the reviewer should do next. None noted that neither write-up flags the prompt injection in `injection-late`.
 
 Simulated personas cannot show how real reviewers rely on a write-up, so these results only test the protocol and suggest hypotheses ([results](study_materials/reviewer_study/RESULTS_simulated.md)).
 
@@ -198,13 +198,7 @@ Simulated personas cannot show how real reviewers rely on a write-up, so these r
 3. **Calibrated trust.** Score trust per case against correctness, so that trusting a correct write-up and doubting a wrong one both count as appropriate reliance (Visser et al., 2023).
 4. **Real reviewers and held-out cases.** At least 20 people with returns experience, cases not used in prompt development, and two labellers.
 
-### 5.6 What we take from this
-
-1. **The safety boundary held where it is code, and leaked where it rests on one model verdict.** There were no automatic denials, and missing evidence, late returns and high values were all routed correctly. Both AI leaks passed through a single "verified" photo verdict.
-2. **The two pipelines are complementary.** Their errors do not overlap: approving automatically only when both would approve prevents every unsafe approval here, at the cost of sending the one genuine defect to a person. This is post hoc and needs a fresh test.
-3. **Next to test:** a claim-support check separate from authenticity, metadata and near-duplicate signals in the gate, the behaviour score in the critic's input, and person confirmation for damage photos.
-
-### 5.7 Threats to validity
+### 5.6 Threats to validity
 
 - **Size.** With 32 cases and one to five per category, per-category figures are illustrative.
 - **Labels.** One AI-assisted labeller. Two labels (`nad-material`, `photo-photoshop-meta`) are internally inconsistent and were kept. A blind second labelling is under way.
@@ -228,8 +222,11 @@ Simulated personas cannot show how real reviewers rely on a write-up, so these r
 
 ## 7. Conclusion & Future Work
 
-*To be written.*
+ReturnGuard enforces the line between AI judgment and human decision rights in code and in the database rather than asking for it in a prompt, and the benchmark shows where that line holds. **It held where the boundary is code**: there were no automatic denials, and missing evidence, late returns and high values were all routed correctly. **It leaked where it rests on one model verdict**: both of the AI's unsafe approvals passed through a single "verified" photo. More machinery was not safer. Removing the critic changed nothing, and removing the policy tools removed one unsafe approval.
 
+The rules and the AI fail on different cases. Approving automatically only when both would approve prevents every unsafe approval here, at the cost of sending the one genuine defect to a person. That is a post hoc finding and needs a fresh test.
+
+Next we would test a claim-support check separate from authenticity, file-metadata and near-duplicate signals in the gate, the behaviour score in the critic's input, and a person's confirmation for every damage photo. On the evaluation side, we would complete the blind second labelling on held-out cases, run the reviewer study with classmates, and then run the reviewer benchmark of §5.5 with people who handle returns.
 
 ## References
 
