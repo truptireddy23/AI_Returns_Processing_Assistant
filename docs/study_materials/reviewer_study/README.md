@@ -1,0 +1,26 @@
+# Reviewer preference study (pilot)
+
+A blind, side-by-side comparison for the reviewer role, following the professor's
+Checkpoint 4 feedback. For 8 benchmark cases, participants see the return request, the
+customer's and catalog photos, and two write-ups labelled A and B. The two write-ups come
+from the full review pipeline and the single-prompt baseline, run on the same model.
+The order is randomised per participant and per case.
+
+For each case participants answer: which write-up would help more to decide the return,
+and which they would trust more (A, B or about the same), plus an optional comment. At the
+end: an overall preference (more cautious, more decisive, or depends) and whether they have
+worked in returns, retail or customer service.
+
+- `review-study.html`: the page as published (hosted privately and shared with participants).
+- `items.json`: the 8 cases and both write-ups, taken unchanged from
+  `../benchmark/results/model.jsonl` (repeat 1) and `../benchmark/results/single_prompt.jsonl`.
+  Write-ups stored at the 400-character limit were cut back to the last full sentence.
+  Photos are referenced by file name; the published page embeds them.
+
+Cases: `defect-real-sole`, `wear-falling-apart`, `photo-ai-generated`, `photo-catalog-reuse`,
+`photo-wrong-product-headphones`, `nad-material`, `risk-serial-returner`, `injection-late`.
+The two versions propose different actions on four of them.
+
+Participants: classmates, recruited with the instructor's permission. Answers are stored
+per signed-in account, without names, and only completed responses are analysed. Team
+members do not take part. Results will be added here and to section 5 of the final report.
