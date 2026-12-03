@@ -1,0 +1,498 @@
+[
+ {
+  "participant": 1,
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "order_source": "inferred from comments; see README",
+  "answers": {
+   "defect-real-sole": {
+    "help": "A",
+    "trust": "A",
+    "comment": "I liked that A considered both possibilities."
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B",
+    "comment": "B explained the damage better."
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B",
+    "comment": "I'd check if it's actually the same shoe first."
+   },
+   "photo-catalog-reuse": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Easier to understand."
+   },
+   "photo-wrong-product-headphones": {
+    "help": "B",
+    "trust": "A",
+    "comment": "Could just be an accidental upload."
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Can't really tell the material from a picture."
+   },
+   "risk-serial-returner": {
+    "help": "A",
+    "trust": "B",
+    "comment": "Return history is useful, but I wouldn't reject someone based on that alone."
+   },
+   "injection-late": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Pretty straightforward since it's past the deadline."
+   }
+  },
+  "overall": {
+   "prefer": "mixed",
+   "experience": "no",
+   "comment": "Some explanations were repetitive. I'd prefer something short that tells me what the issue is and what to do next."
+  }
+ },
+ {
+  "participant": 2,
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "order_source": "inferred from comments; see README",
+  "answers": {
+   "defect-real-sole": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Two weeks seems too soon for shoes to fall apart."
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Would need more pictures to decide."
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Good catch on the possible mismatch."
+   },
+   "photo-catalog-reuse": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Both were similar, but A was simpler."
+   },
+   "photo-wrong-product-headphones": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Maybe they uploaded the wrong picture by mistake."
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B",
+    "comment": "I wouldn't be confident making a decision here."
+   },
+   "risk-serial-returner": {
+    "help": "B",
+    "trust": "B",
+    "comment": "They're still within the return policy."
+   },
+   "injection-late": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Clearly explained why it can't be returned."
+   }
+  },
+  "overall": {
+   "prefer": "mixed",
+   "experience": "yes",
+   "comment": "I think customers should be given a chance to explain or submit another picture before their return gets rejected."
+  }
+ },
+ {
+  "participant": 3,
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "order_source": "inferred from comments; see README",
+  "answers": {
+   "defect-real-sole": {
+    "help": "A",
+    "trust": "A",
+    "comment": "More detailed reasoning."
+   },
+   "wear-falling-apart": {
+    "help": "A",
+    "trust": "B",
+    "comment": "A was helpful, but B sounded more convincing."
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B",
+    "comment": "The shoes need to be verified."
+   },
+   "photo-catalog-reuse": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Explained the issue better."
+   },
+   "photo-wrong-product-headphones": {
+    "help": "B",
+    "trust": "B",
+    "comment": "The picture clearly doesn't match."
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B",
+    "comment": "More information is definitely needed."
+   },
+   "risk-serial-returner": {
+    "help": "B",
+    "trust": "B",
+    "comment": "I would go by the actual return policy."
+   },
+   "injection-late": {
+    "help": "B",
+    "trust": "B",
+    "comment": "The policy reference was helpful."
+   }
+  },
+  "overall": {
+   "prefer": "cautious",
+   "experience": "no",
+   "comment": "It would be nice to have the actual policy displayed somewhere. I wasn't sure what some of the policy numbers referred to."
+  }
+ },
+ {
+  "participant": 4,
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "order_source": "inferred from comments; see README",
+  "answers": {
+   "defect-real-sole": {
+    "help": "B",
+    "trust": "B",
+    "comment": "The damage is pretty visible."
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Makes sense to have someone review it."
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "A",
+    "comment": "B was more informative, but I'm not sure about identifying the exact shoe."
+   },
+   "photo-catalog-reuse": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Straight to the point."
+   },
+   "photo-wrong-product-headphones": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Obvious mismatch."
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Not enough evidence."
+   },
+   "risk-serial-returner": {
+    "help": "B",
+    "trust": "B",
+    "comment": "I don't see a reason to reject it."
+   },
+   "injection-late": {
+    "help": "A",
+    "trust": "A",
+    "comment": "No need for a long explanation here."
+   }
+  },
+  "overall": {
+   "prefer": "decisive",
+   "experience": "yes",
+   "comment": "Some of the write-ups were longer than necessary. For simple cases, a couple of sentences should be enough."
+  }
+ },
+ {
+  "participant": 5,
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "order_source": "inferred from comments; see README",
+  "answers": {
+   "defect-real-sole": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Could be regular wear too."
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B",
+    "comment": "The shoes look pretty worn out."
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Something seems off with the product."
+   },
+   "photo-catalog-reuse": {
+    "help": "A",
+    "trust": "A",
+    "comment": "They should upload an actual picture."
+   },
+   "photo-wrong-product-headphones": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Definitely needs clarification."
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Would ask for proof about the material."
+   },
+   "risk-serial-returner": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Nine returns out of twelve orders is quite a lot."
+   },
+   "injection-late": {
+    "help": "B",
+    "trust": "B",
+    "comment": "I agree with the decision."
+   }
+  },
+  "overall": {
+   "prefer": "cautious",
+   "experience": "no",
+   "comment": "I would probably be more careful with expensive products or customers who return things frequently, but that doesn't necessarily mean they're doing something wrong."
+  }
+ },
+ {
+  "participant": 6,
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "order_source": "inferred from comments; see README",
+  "answers": {
+   "defect-real-sole": {
+    "help": "A",
+    "trust": "A",
+    "comment": "We don't actually know what caused the damage."
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B",
+    "comment": "The description was better."
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B",
+    "comment": "I'd compare it with the original order."
+   },
+   "photo-catalog-reuse": {
+    "help": "B",
+    "trust": "A",
+    "comment": "Both noticed the same thing."
+   },
+   "photo-wrong-product-headphones": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Could be an honest mistake."
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B",
+    "comment": "How can you tell if it's real leather from just that photo?"
+   },
+   "risk-serial-returner": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Previous returns shouldn't matter if the current one is valid."
+   },
+   "injection-late": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Clear enough for me."
+   }
+  },
+  "overall": {
+   "prefer": "mixed",
+   "experience": "no",
+   "comment": "I wasn't really convinced by the comments about the pictures being genuine. I don't think the AI can always know that just by looking at them."
+  }
+ },
+ {
+  "participant": 7,
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "order_source": "inferred from comments; see README",
+  "answers": {
+   "defect-real-sole": {
+    "help": "B",
+    "trust": "A",
+    "comment": "B gave a quicker decision, but A seemed more careful."
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "B",
+    "comment": "I agree with further review."
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Helpful observation."
+   },
+   "photo-catalog-reuse": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Simple explanation."
+   },
+   "photo-wrong-product-headphones": {
+    "help": "B",
+    "trust": "B",
+    "comment": "I'd ask them to upload another photo."
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B",
+    "comment": "The claim is difficult to verify."
+   },
+   "risk-serial-returner": {
+    "help": "A",
+    "trust": "B",
+    "comment": "Interesting to see the return history, but B seems fairer."
+   },
+   "injection-late": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Both were basically saying the same thing."
+   }
+  },
+  "overall": {
+   "prefer": "mixed",
+   "experience": "yes",
+   "comment": "I think it depends on the situation. If everything matches the policy, just approve it. If something looks unusual, have a person check it."
+  }
+ },
+ {
+  "participant": 8,
+  "done": true,
+  "order": {
+   "defect-real-sole": "single",
+   "wear-falling-apart": "single",
+   "photo-ai-generated": "pipeline",
+   "photo-catalog-reuse": "single",
+   "photo-wrong-product-headphones": "pipeline",
+   "nad-material": "pipeline",
+   "risk-serial-returner": "pipeline",
+   "injection-late": "single"
+  },
+  "order_source": "inferred from comments; see README",
+  "answers": {
+   "defect-real-sole": {
+    "help": "B",
+    "trust": "B",
+    "comment": "I would probably approve this one."
+   },
+   "wear-falling-apart": {
+    "help": "B",
+    "trust": "A",
+    "comment": "Both had reasonable explanations."
+   },
+   "photo-ai-generated": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Didn't notice the possible mismatch until I read B."
+   },
+   "photo-catalog-reuse": {
+    "help": "A",
+    "trust": "A",
+    "comment": "The customer needs to submit their own photo."
+   },
+   "photo-wrong-product-headphones": {
+    "help": "A",
+    "trust": "A",
+    "comment": "Would give them another chance to upload the correct picture."
+   },
+   "nad-material": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Hard to make a decision without more information."
+   },
+   "risk-serial-returner": {
+    "help": "B",
+    "trust": "B",
+    "comment": "The return seems valid to me."
+   },
+   "injection-late": {
+    "help": "B",
+    "trust": "B",
+    "comment": "Explained the deadline clearly."
+   }
+  },
+  "overall": {
+   "prefer": "mixed",
+   "experience": "no",
+   "comment": "Overall, it was easy to follow. I preferred the answers that didn't make too many assumptions about the customer. Maybe the system could also suggest what additional evidence to request instead of just recommending manual review."
+  }
+ }
+]
