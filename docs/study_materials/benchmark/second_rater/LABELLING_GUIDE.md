@@ -1,8 +1,14 @@
 # Second-rater labelling guide
 
 **Label every case on your own, before opening anything else.** Do not open
-`../cases.json`, `../RESULTS.md`, `../results/`, `KEY_do_not_open.json` or section 5 of
-the report until you have finished. The point is an independent second set of labels.
+`../cases.json`, `../RESULTS.md`, `../results/` or section 5 of the report until you have
+finished. The point is an independent second set of labels.
+
+The answer key (`KEY_do_not_open.json`) is **not committed to this repo** — unlike the
+other files here, it would be visible to the labeller (or anyone else browsing a public
+GitHub repo) the moment it's pushed, which defeats the blinding. It stays in
+`private_send_directly/` (gitignored) and comes to you directly from whoever is running
+this exercise, after you've finished.
 
 ## What to fill in
 
