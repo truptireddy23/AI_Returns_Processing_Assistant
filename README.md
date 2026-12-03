@@ -12,6 +12,7 @@ A governed, human-centered Generative AI system that reviews e-commerce returns:
 - [Initial Concept & Value Proposition](#initial-concept--value-proposition)
 - [Checkpoint 2: Prompt-Based Validation](#checkpoint-2-prompt-based-validation)
 - [Checkpoint 3: Working Implementation & Demo](#checkpoint-3-working-implementation--demo)
+- [Checkpoint 4: Evaluation & Final Report](#checkpoint-4-evaluation--final-report)
 - [Milestones Roadmap](#milestones-roadmap)
 - [Repository Structure](#repository-structure)
 
@@ -219,7 +220,38 @@ and the 309 backend tests.
 
 ---
 
-## Checkpoint 4: Reviewer Study
+## Checkpoint 4: Evaluation & Final Report
+
+Track B (Algorithmic Research): a 32-case benchmark of the deployed review pipeline against
+a rules-only baseline, two ablations (no critic, no policy tools) and a single-prompt
+baseline, plus a blind reviewer preference study comparing write-ups from two of those
+systems.
+
+**Live application:** https://returnguard-shop.vercel.app — demo accounts are in
+[`app/seed/users.json`](app/seed/users.json).
+
+**Headline results** (full detail in the [final report](docs/FINAL_REPORT.md))
+- Route accuracy: 93.8% for the full AI pipeline vs. 90.6% for rules alone — not
+  distinguishable from chance (exact McNemar *p* = 1.0). Both produced 2 unsafe automatic
+  approvals, and neither denied a return automatically.
+- Removing the critic changed no outcome; removing the policy tools fixed one of the two
+  unsafe approvals and introduced no new one.
+- In a blind comparison, eight outside reviewers preferred and trusted a single prompt's
+  write-up wherever the two systems recommended different actions (25 to 7 helpful, 27 to 5
+  trusted), including on both of the pipeline's unsafe approvals.
+- Two of the report's documented safety gaps were fixed after the benchmark ran: the
+  `nad-material` photo-claim gap and the critic's missing risk-score input (not
+  `photo-ai-generated`, which is still open). See §5.2 and §7 of the final report.
+
+**Where to find it**
+
+| Deliverable | File |
+|---|---|
+| Final report (3,500–4,500 words) | [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) |
+| Benchmark runner, results and figures | [`docs/study_materials/benchmark/`](docs/study_materials/benchmark/), [`docs/figures/`](docs/figures/) |
+| Prompts used in the benchmark | [`app/prompts/`](app/prompts/) — summarized in Appendix A of the final report |
+
+### Reviewer preference study
 
 - **Reviewer study page:** https://claude.ai/artifact/Kki5VgrqtQQMtjyib8tgzE (blind, side-by-side comparison of the pipeline's and a single prompt's write-ups on 8 benchmark cases; sign-in required)
 - **Result:** eight reviewers preferred and trusted the single prompt's write-up wherever the two versions recommend different actions (25 to 7 helpful, 27 to 5 trusted), including on both of the pipeline's unsafe approvals. See §5.5 of the [final report](docs/FINAL_REPORT.md).
@@ -231,8 +263,8 @@ and the 309 backend tests.
 |---|---|---|
 | **Checkpoint 1** | Project kickoff | Problem definition, literature review (8+ papers), formal proposal, GitHub repo structure, slide deck |
 | **Checkpoint 2** | Prompt-based validation | Prompting study across 4 AI tools (24 runs), speed-dating interviews, gap analysis, complementarity theory lens (Gonzalez et al., 2026), prioritised features, design spec v1, clickthrough prototype |
-| **Checkpoint 3** (this deliverable) | Working implementation & live demo | Shop, returns, model-backed pipeline (data check → policy RAG with tools → image → behavior → recommendation → critic → governance gate), reviewer and admin UI, observability, safety docs, tests |
-| **Checkpoint 4** | Evaluation & final delivery | Evaluate hybrid vs. human-alone vs. AI-alone; audit-log/traceability walkthrough; evaluation results and final report |
+| **Checkpoint 3** | Working implementation & live demo | Shop, returns, model-backed pipeline (data check → policy RAG with tools → image → behavior → recommendation → critic → governance gate), reviewer and admin UI, observability, safety docs, tests |
+| **Checkpoint 4** (this deliverable) | Evaluation & final delivery | Track B algorithmic benchmark (rules vs. full pipeline vs. ablations vs. single-prompt baseline), blind reviewer preference study, final report, live deployment |
 
 ---
 
