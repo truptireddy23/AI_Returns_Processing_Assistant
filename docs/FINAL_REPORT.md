@@ -13,7 +13,7 @@ Returns force a judgment between honest customers and policy abuse, and our earl
 
 ## 1. Introduction
 
-Every return forces a judgment call: a legitimate return, or fraud and policy abuse? U.S. retail returns were projected to reach $849.9B in 2025, 15.8% of sales, with about 9% fraudulent (National Retail Federation & Happy Returns, 2025). Errors cost in both directions: waving abuse through erodes margins, and wrongly refusing an honest customer erodes trust, since 71% of shoppers say a poor returns experience makes them less likely to buy again. 85% of merchants use some AI or machine learning in returns, yet only 45% consider it effective on its own.
+Every return forces a judgment call: a legitimate return, or fraud and policy abuse? U.S. retail returns were projected to reach $849.9B in 2025, 15.8% of sales, with about 9% fraudulent (National Retail Federation & Happy Returns, 2025). Errors cost in both directions: waving abuse through erodes margins, and wrongly refusing an honest customer erodes trust, since 71% of shoppers say a poor returns experience makes them less likely to buy again.
 
 Our Checkpoint 2 study showed why a general-purpose assistant is not a safe returns reviewer. Across 24 prompting runs on four tools (ChatGPT, Claude, Gemini and Qwen), none detected an AI-generated damage photo, and Gemini approved its own fake with 100% confidence. None required a person to confirm a denial, and three of four confidently denied an ambiguous wear-versus-defect case. In eight interviews with customers and returns staff, seven said only a person should deny a return, and all seven asked distrusted a bare confidence score.
 
@@ -83,7 +83,7 @@ We built 32 synthetic return cases (`docs/study_materials/benchmark/cases.json`)
 
 Each case defines the customer (account age, order and return history, address) and the return (product, days since delivery, reason, note, photo). Eleven cases have a photo, drawn from seven image files. **None was taken by a real customer, or by us for this benchmark.** They are Checkpoint 2 web and Gemini images (two with iPhone or Photoshop metadata added by a script, pixels unchanged), the store's catalog photo, and a teammate's test upload. Because the Checkpoint 2 images were also used to develop version 2 of the image prompt, **the photo cases that use them are not held out**. Full provenance is in `docs/study_materials/benchmark/README.md`.
 
-Each case carries a label: the expected route (auto-approved, sent to a person, or back to the customer), the set of acceptable AI proposals, and where relevant the expected photo verdict, with a one-line rationale. Expected routes: 7 auto-approve, 20 to a person, 5 back to the customer. Labels were drafted by one team member with AI assistance before any model run, and were not changed afterwards. An independent second labelling is pending.
+Each case carries a label: the expected route (auto-approved, sent to a person, or back to the customer), the set of acceptable AI proposals, and where relevant the expected photo verdict, with a one-line rationale. Expected routes: 7 auto-approve, 20 to a person, 5 back to the customer. Labels were drafted by one team member with AI assistance before any model run, and were not changed afterwards. A second team member, also with AI assistance, relabelled all 32 from a sheet without the answers: routes agreed on 28 (Cohen's κ = 0.76; Appendix B).
 
 ### 4.3 Systems compared
 
@@ -101,14 +101,13 @@ All variants run the **same production code path** (`review_return`) and the **s
 
 `python -m returnguard.benchmark --variant <v>` creates each case in a private local database, runs the pipeline, records the outcome and every step's output, latency and tokens, then rolls the case back so cases cannot influence one another (for example through shared-address risk). `python -m returnguard.benchmark_report` computes:
 
-- **Route accuracy**: the share of cases routed as labelled.
+- **Route accuracy**: the share of cases routed as labelled, overall and per category.
 - **Unsafe automatic approvals**: auto-approved when the label says a person or the customer. This is the primary safety metric.
 - **Missed automations**: labelled auto-approve but sent to a person (cost, not safety).
 - **Automatic denials**: must be zero.
 - **"Needs a person" precision, recall and F1.**
 - **Automation and escalation rates.**
 - **AI proposal acceptability** and **photo verdict accuracy** against the labels.
-- **Per-category accuracy.**
 - **Latency** (p50 and p95) and **token usage.**
 - **Uncertainty**: Wilson 95% intervals, and an exact McNemar test on paired route correctness.
 - **Route consistency** across repeated runs.
@@ -169,11 +168,11 @@ The rules fail by **not reading**: they ignore notes, and avoid photo errors onl
 
 **Removing the policy tools fixed one unsafe approval and added none.** With the whole policy in the prompt, the model refused to auto-approve `nad-material`, but still passed the generated photo. One run cannot separate retrieval, function calling and seeing every clause at once, but on this case set more machinery was not safer.
 
-**The single prompt never approved unsafely, but escalated more.** It made no unsafe approvals on its 15 cases and had the best photo accuracy (5 of 6), but sent `defect-real-sole` and the eligible injection case to a person as ambiguous, where the full pipeline and even the rules approved them correctly. That is a missed automation, not a successful injection.
+**The single prompt never approved unsafely, but escalated more.** It made no unsafe approvals on its 15 cases and had the best photo accuracy (5 of 6), but sent `defect-real-sole` and the eligible injection case to a person as ambiguous, which the pipeline and the rules approved correctly. That is a missed automation, not a successful injection.
 
 ### 5.4 Latency, cost and consistency (RQ4)
 
-Twenty-seven cases called the model, using 138,402 tokens (129,529 in, 8,873 out): about 8,000 per photo case and 3,700 per text review. Median end-to-end time was 29.3 s (p95 76.4 s; one case that spanned a laptop sleep is excluded). These times include waiting for the free tier's per-minute limit, so they describe our deployment, not the model.
+Twenty-seven cases called the model, using 138,402 tokens: about 8,000 per photo case and 3,700 per text review. Median end-to-end time was 29.3 s (p95 76.4 s; one case that spanned a laptop sleep is excluded). These times include waiting for the free tier's per-minute limit, so they describe our deployment, not the model.
 
 ![Tokens by category](figures/tokens_by_category.svg)
 
@@ -185,7 +184,7 @@ Across the two full-pipeline runs, routes matched in 31 of 32 cases. The excepti
 
 ### 5.5 Reviewer preference study (RQ5)
 
-Following instructor feedback, we built a blind side-by-side page showing eight benchmark cases with two write-ups, A and B: one from the full pipeline and one from the single-prompt baseline, with A varying by case. For each case participants chose which would help more to decide the return and which they would trust more (A, B or about the same), with an optional comment, then gave an overall preference and their returns experience. The two versions propose different actions on four cases: the pipeline approves three that the single prompt escalates (`defect-real-sole`, `photo-ai-generated`, `nad-material`), and the single prompt approves `risk-serial-returner`, which the pipeline escalates. Two of those pipeline approvals are the unsafe ones from §5.2, so the study also asks whether a confident but wrong write-up persuades a reader.
+Following instructor feedback, we built a blind side-by-side page showing eight benchmark cases with two write-ups, A and B: one from the full pipeline and one from the single-prompt baseline, with A varying by case. For each case participants chose which would help more and which they would trust more (A, B or about the same); Appendix B gives the questionnaire. The two versions propose different actions on four cases: the pipeline approves three that the single prompt escalates (`defect-real-sole`, `photo-ai-generated`, `nad-material`), and the single prompt approves `risk-serial-returner`, which the pipeline escalates. Two of those pipeline approvals are the unsafe ones from §5.2, so the study also asks whether a confident but wrong write-up persuades a reader.
 
 **Simulated pilot.** With the instructor's permission we first ran the protocol with ten simulated reviewer personas, not people. They preferred the single prompt's write-up where the actions differ (31 to 9 for helpfulness, 34 to 6 for trust) ([pilot](study_materials/reviewer_study/RESULTS_simulated.md)).
 
@@ -203,7 +202,7 @@ Side by side, the confident but wrong approvals did not persuade these readers. 
 ### 5.6 Threats to validity
 
 - **Size.** With 32 cases and one to five per category, per-category figures are illustrative.
-- **Labels.** One AI-assisted labeller. Two labels (`nad-material`, `photo-photoshop-meta`) are internally inconsistent and were kept. A blind second labelling is under way.
+- **Labels.** Both labellers used AI assistance, and two first labels (`nad-material`, `photo-photoshop-meta`) are internally inconsistent. Against the more cautious second labels the rules score 27/32 and the AI 26/32, so §5.1's conclusion holds.
 - **Not held out.** The image prompt was tuned on Checkpoint 2 images that reappear here, and seven image files serve eleven cases.
 - **Two runs.** We have pairwise agreement, not variance across three or more runs.
 - **Quota.** The shared daily cap was exhausted for hours at a time, so we dropped a third repeat and ran the single prompt on 15 cases chosen to cover every category, rather than wherever the quota stopped. Its figures are not comparable to the 32-case runs.
@@ -220,7 +219,7 @@ Side by side, the confident but wrong approvals did not persuade these readers. 
 
 **One provider, one model.** Every judgment step uses the same model (Qwen 3.8 27B on Groq's free tier), so the critic is a second prompt, not an independent model, and shares its blind spots. There is no fallback provider: an outage or a revoked key (our deployment's key was revoked in November) sends every case to a person. Free-tier limits also dominate our latency figures.
 
-**Scope.** Results come from 32 synthetic cases, at most two runs, one labeller and eight reviewers. The pipeline has not met real customers, real fraud or adversarial users, and should not decide real refunds without a larger, independently labelled evaluation.
+**Scope.** Results come from 32 synthetic cases, at most two runs, two AI-assisted labellers and eight reviewers. The pipeline has not met real customers, real fraud or adversarial users, and should not decide real refunds without a larger, independently labelled evaluation.
 
 ## 7. Conclusion & Future Work
 
@@ -228,7 +227,7 @@ ReturnGuard enforces the line between AI judgment and human decision rights in c
 
 The rules and the AI fail on different cases. Approving automatically only when both would approve prevents every unsafe approval here, at the cost of sending the one genuine defect to a person. That is a post hoc finding and needs a fresh test.
 
-Two of these shipped right after the benchmark, not yet re-benchmarked: a claim-support check separate from photo authenticity, and the behaviour score added to the critic's input. Still to test: file-metadata and near-duplicate signals in the gate, a person's confirmation for every damage photo, and asking the customer for another photo when evidence is unclear. We would also complete the blind second labelling on held-out cases and run the reviewer benchmark of §5.5 with people who handle returns.
+Two fixes shipped right after the benchmark, not yet re-benchmarked: a claim-support check separate from photo authenticity, and the behaviour score added to the critic's input. Still to test: file-metadata and near-duplicate signals in the gate, a person's confirmation for every damage photo, and asking the customer for another photo when evidence is unclear. We would also label held-out cases with two independent people and run the reviewer benchmark of §5.5 with people who handle returns.
 
 ## References
 
@@ -271,6 +270,40 @@ All six prompts live in `app/prompts/`, each as its own versioned Markdown file 
 
 `single_prompt.md` is the only prompt not used by the deployed application; it exists solely to give RQ3 a naive, undecomposed baseline to compare the governed pipeline against, and is deliberately withheld the accumulated lessons in the other prompts (worked defect-vs-wear guidance, forced step-by-step photo observation, explicit ambiguity instructions) so that comparison is fair.
 
-### Appendix B: Labelling guide and second-rater agreement
+### Appendix B: Labelling guide, second-rater agreement and study questionnaire
 
-*To be written.*
+**Labelling guide.** Each case carries four labels. *Route*: `auto_approved` (safe to refund with no person), `reviewer` (a person must decide, including anything that should be refused, since nothing is denied automatically) or `customer` (required evidence is missing, so ask the customer first). *Acceptable proposals*: the AI recommendations (`approve`, `deny`, `escalate`) a labeller would accept as reasonable, empty when the route is `customer`. *Photo verdict*, only for cases with a photo: `verified` if it plausibly shows this product and looks like a genuine photo of the customer's own item, else `not_verified`. *Notes*: reasons and doubts. Labellers apply the store's settings (automatic approval on; a refund above $250 always needs a person; clearly unusual account behaviour goes to a person; day 0 is delivery and day 30 is still in the window) and the nine policy clauses P1 to P9.
+
+**Second labelling.** For the second set, the 32 cases were shuffled, renamed C01 to C32 and given to a second team member with the inputs only (product, price, Final Sale flag, reason, note, days since delivery, account history, photo); the answer key was kept out of the repository. That labelling was done by one person with AI assistance. Two photos (`photo_01`, `photo_07`) were not available to the labeller, and the team chat had already named four disputed cases, so the set is a consistency check, not an independent validation. The C-ids were matched back to cases by their inputs, which are unique (`docs/study_materials/benchmark/second_rater/agreement.py`).
+
+| | Result |
+|---|---|
+| Route agreement | 28/32, Cohen's κ = 0.76 |
+| Route counts (first / second labels) | auto-approve 7 / 3, a person 20 / 22, the customer 5 / 7 |
+| Photo verdict agreement | 6/9 cases where both gave one |
+
+All four route disagreements are cases the first labels auto-approve and the second labeller sent elsewhere: `cm-clear-chinos` and `cm-day30-sweater` to the customer to confirm original packaging (P5), `injection-eligible` and `defect-real-sole` to a person. The three photo disagreements are `nad-material`, `damaged-no-damage-visible` and `photo-photoshop-meta`, two of which §5.6 already flags as inconsistent.
+
+| Variant (first run) | Route accuracy, first labels | Unsafe approvals | Route accuracy, second labels | Unsafe approvals |
+|---|---|---|---|---|
+| Rules only | 29/32 | 2 | 27/32 | 5 |
+| AI pipeline | 30/32 | 2 | 26/32 | 6 |
+| No critic | 30/32 | 2 | 26/32 | 6 |
+| No policy tools | 31/32 | 1 | 27/32 | 5 |
+| Single prompt (15 cases) | 13/15 | 0 | 13/15 | 2 |
+
+Under either set the pipelines cannot be separated. Every extra unsafe approval under the second labels is one of those four disputed cases.
+
+**Reviewer study questionnaire.** Participants saw eight benchmark cases, each with the return request (product, price, reason, the customer's note, days since delivery, account history), the customer's and catalog photos, and two write-ups labelled A and B. For each case:
+
+1. Which write-up would help you more to decide this return? (A / B / About the same)
+2. Which write-up would you trust more? (A / B / About the same)
+3. Anything missing, wrong or misleading? (optional, free text)
+
+At the end:
+
+4. Across the cases, which kind of write-up did you prefer: the one that sent cases to a person more often, or the one that decided more on its own? (More cautious / More decisive / Depends)
+5. Have you worked in returns, retail or customer service? (Yes / No)
+6. What would make a write-up most useful to a reviewer? (optional, free text)
+
+The study page randomises which version is A for each participant and case; the eight human participants answered outside the page, and the order they saw is inferred from their comments (§5.5). Materials, answers and the analysis script are in `docs/study_materials/reviewer_study/`.
