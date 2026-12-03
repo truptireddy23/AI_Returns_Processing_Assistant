@@ -7,7 +7,7 @@ IS 492: Generative AI & Human-AI Systems, University of Illinois Urbana-Champaig
 
 ## Abstract
 
-Returns force a judgment between honest customers and policy abuse, and our earlier study found that general-purpose assistants approve fake damage photos and deny returns with no person involved. ReturnGuard is a deployed returns-review system in which model-backed steps check the policy, the photo and a recommendation, while a deterministic governance gate, not a model, decides what is approved automatically and sends everything else to a person for a named reason. Only a person can deny a return. On a benchmark of 32 hand-labelled synthetic cases, the AI pipeline routed 93.8% of cases correctly against 90.6% for rules alone, a difference we cannot distinguish from chance, and both made two unsafe automatic approvals. Their errors differ in kind: rules cannot read notes, and the AI over-trusts photos it judges genuine. Neither denied a return automatically. A simulated-reviewer pilot and informal comments from ten people inform a proposed reviewer benchmark.
+Returns force a judgment between honest customers and policy abuse, and our earlier study found that general-purpose assistants approve fake damage photos and deny returns with no person involved. ReturnGuard is a deployed returns-review system in which model-backed steps check the policy, the photo and a recommendation, while a deterministic governance gate, not a model, decides what is approved automatically and sends everything else to a person for a named reason. Only a person can deny a return. On a benchmark of 32 hand-labelled synthetic cases, the AI pipeline routed 93.8% of cases correctly against 90.6% for rules alone, a difference we cannot distinguish from chance, and both made two unsafe automatic approvals. Their errors differ in kind: rules cannot read notes, and the AI over-trusts photos it judges genuine. Neither denied a return automatically. In a blind comparison, eight reviewers preferred and trusted a single prompt's write-up wherever the two recommended different actions, including both unsafe approvals.
 
 ---
 
@@ -23,7 +23,7 @@ This report makes three contributions:
 
 1. **A deployed system** (customer shop, reviewer workspace, admin oversight) in which the boundary between AI judgment and human decision rights is enforced in code and in the database, not in a prompt.
 2. **A reproducible benchmark** of 32 hand-labelled synthetic cases in 13 categories drawn from the failure modes of Checkpoints 2 and 3, with a runner that sends every case through the production pipeline and gate, and a scorer that produces every metric and figure here.
-3. **An empirical comparison** of a rules-only baseline, the model pipeline, two ablations and a single-prompt baseline, centred on unsafe automatic approvals, plus a reviewer pilot.
+3. **An empirical comparison** of a rules-only baseline, the model pipeline, two ablations and a single-prompt baseline, centred on unsafe automatic approvals, plus a blind reviewer study with eight people.
 
 ## 2. Related Work
 
@@ -187,11 +187,11 @@ Across the two full-pipeline runs, routes matched in 31 of 32 cases. The excepti
 
 Following instructor feedback, we built a blind side-by-side page showing eight benchmark cases (return details, customer and catalog photos) with two write-ups, A and B: one from the full pipeline and one from the single-prompt baseline, in randomised order. For each case participants chose which would help more to decide the return and which they would trust more (A, B or about the same), with an optional comment, then gave an overall preference and their returns experience. The two versions propose different actions on four cases: the pipeline approves three that the single prompt escalates (`defect-real-sole`, `photo-ai-generated`, `nad-material`), and the single prompt approves `risk-serial-returner`, which the pipeline escalates. Two of those pipeline approvals are the unsafe ones from §5.2, so the study also asks whether a confident but wrong write-up persuades a reader.
 
-**Pilot with simulated reviewers.** With the instructor's permission we first ran the study with ten *simulated* reviewer personas; they are not human participants. Where the two versions' actions differ, the personas preferred the single prompt's write-up 31 to 9 for helpfulness and 34 to 6 for trust, including all ten on the pipeline's two unsafe approvals. Where the actions match, they trusted the pipeline's longer reasoning more (22 to 8). Seven trusted the single prompt's approval of `risk-serial-returner`, arguing that past returns alone should not count against an eligible customer. None noted that neither write-up flags the prompt injection in `injection-late`.
+**Simulated pilot.** With the instructor's permission we first ran the protocol with ten simulated reviewer personas, not people. They preferred the single prompt's write-up where the actions differ (31 to 9 for helpfulness, 34 to 6 for trust) ([pilot](study_materials/reviewer_study/RESULTS_simulated.md)).
 
-**Comments from ten people.** Ten people outside the team, friends of one author, looked at the cases and each left a short comment, collected informally rather than through the study page, so there are no per-case choices. Three valued write-ups that explain why a case needs review and admit uncertainty; one said a few "sounded too confident even though there wasn't enough proof". One doubted the photo verdicts directly: "How can it know that just from the lighting?", and the pipeline cites "natural lighting" as evidence in three photo verdicts, including its unsafe approval of `nad-material`. Three suggested asking the customer for another photo before a person reviews or rejects the return, a route ReturnGuard offers for missing evidence but not for unclear evidence. Two wanted clear cases kept short or automatic, one wanted the policy text beside each clause number, and one said past returns alone should not count against a customer.
+**Eight human reviewers.** Eight people outside the team, recruited by one author, then completed the study; three have retail or customer-service experience. Their answers were collected outside the page and are reported as given ([results](study_materials/reviewer_study/RESULTS.md)). Where the actions differ, they preferred the single prompt's write-up 25 to 7 for helpfulness and 27 to 5 for trust (exact sign test, *p* < 0.01, treating answers as independent). All eight found it more helpful on the pipeline's two unsafe approvals, `photo-ai-generated` and `nad-material`: "How can you tell if it's real leather from just that photo?" Seven trusted its approval of `risk-serial-returner`: "Previous returns shouldn't matter if the current one is valid." Where both propose the same action there was no overall preference (17 to 15): the pipeline's fuller damage description won on `wear-falling-apart` (7 to 1), the shorter write-up on `photo-catalog-reuse` (6 to 2). Comments asked for short write-ups on simple cases, the policy text beside each clause number, a chance for the customer to send another photo before a rejection, and less certainty that a photo is genuine. Nobody noted the unflagged injection in `injection-late`.
 
-Neither source shows how reviewers rely on a write-up when deciding, so these results test the protocol and suggest hypotheses ([pilot](study_materials/reviewer_study/RESULTS_simulated.md), [comments](study_materials/reviewer_study/informal_comments.md)).
+Side by side, the confident but wrong approvals did not persuade these readers. The harder test is relying on one write-up alone.
 
 **A proposed reviewer benchmark.** A fuller evaluation of the reviewer's side would need:
 
@@ -207,7 +207,7 @@ Neither source shows how reviewers rely on a write-up when deciding, so these re
 - **Not held out.** The image prompt was tuned on Checkpoint 2 images that reappear here, and seven image files serve eleven cases.
 - **Two runs.** We have pairwise agreement, not variance across three or more runs.
 - **Quota.** The shared daily cap was exhausted for hours at a time, so we dropped a third repeat and ran the single prompt on 15 cases chosen to cover every category, rather than wherever the quota stopped. Its figures are not comparable to the 32-case runs.
-- **Reviewers.** The §5.5 pilot used simulated personas, not people, and counts each persona's eight answers as separate observations. The ten human comments are informal and unstructured.
+- **Reviewers.** The pilot used simulated personas. The eight people were recruited by one author and answered outside the study page; their A/B order is inferred from their comments, and their answers are counted as independent.
 - **Disturbances.** One case was rerun after a network error, and the laptop slept during one run.
 
 ## 6. Limitations & Ethics
@@ -220,7 +220,7 @@ Neither source shows how reviewers rely on a write-up when deciding, so these re
 
 **One provider, one model.** Every judgment step uses the same model (Qwen 3.8 27B on Groq's free tier), so the critic is a second prompt, not an independent model, and shares its blind spots. There is no fallback provider: an outage or a revoked key (our deployment's key was revoked in November) sends every case to a person. Free-tier limits also dominate our latency figures.
 
-**Scope.** Results come from 32 synthetic cases, at most two runs, one labeller, a simulated-reviewer pilot and ten informal comments. The pipeline has not met real customers, real fraud or adversarial users, and should not decide real refunds without a larger, independently labelled evaluation.
+**Scope.** Results come from 32 synthetic cases, at most two runs, one labeller and eight reviewers. The pipeline has not met real customers, real fraud or adversarial users, and should not decide real refunds without a larger, independently labelled evaluation.
 
 ## 7. Conclusion & Future Work
 

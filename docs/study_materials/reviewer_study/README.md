@@ -36,3 +36,19 @@ instructor's permission. They are not human participants.
   inferred from the reasons they gave, and is the same for all ten.
 - `RESULTS_simulated.md`: the summary (`python3 analyse.py simulated_responses.json`).
 - `analyse.py`: the same script summarises real responses exported from the page.
+
+## Results: eight human reviewers
+
+Eight people outside the team, recruited by one author, completed the study. Their answers
+were collected outside the study page (the page's own database holds no completed response)
+and are recorded as given in `human_responses.json`, without names.
+
+- **A/B order.** The submitted answers did not record which version each person saw as A.
+  Every per-case comment fits one fixed order (the single prompt as A on `defect-real-sole`,
+  `wear-falling-apart`, `photo-catalog-reuse` and `injection-late`; the pipeline as A on the
+  other four), for example "A considered both possibilities" on `defect-real-sole` and
+  "Didn't notice the possible mismatch until I read B" on `photo-ai-generated`. That order
+  is used for all eight.
+- `RESULTS.md`: the summary (`python3 analyse.py human_responses.json`).
+- `informal_comments.md`: ten short free-text comments the same author collected earlier.
+  They raise the same themes and are not used in the report's counts.
