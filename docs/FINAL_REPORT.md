@@ -168,6 +168,12 @@ The route-accuracy and safety charts in §5.1 include all five variants.
 
 \* Run on 15 of the 32 cases, not a random subset (§5.6). Its figures are not directly comparable to the other three columns' full 32-case numbers.
 
+The two charts in §5.1 plot all five variants. Expected vs. actual routes, full pipeline and no policy tools:
+
+![Routes, full AI pipeline](figures/confusion_model.svg)
+
+![Routes, no policy tools](figures/confusion_model_no_tools.svg)
+
 **Removing the critic changed no outcome**: the same routes and the same two unsafe approvals. Proposal acceptability rose slightly without it because its two vetoes were miscalibrated (§5.2).
 
 **Removing the policy tools fixed one unsafe approval and added none.** With the whole policy in the prompt, the model refused to auto-approve `nad-material`, but still passed the generated photo. One run cannot separate retrieval, function calling and seeing every clause at once, but on this case set more machinery was not safer.
