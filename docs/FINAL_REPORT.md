@@ -116,7 +116,7 @@ All variants run the **same production code path** (`review_return`) and the **s
 
 ## 5. Results & Discussion
 
-We report the rules-only baseline and the full AI pipeline (two runs each, 32 cases), the no-critic and no-tools ablations (32 cases each) and the single-prompt baseline (15 cases). A shared free-tier cap of about 200,000 tokens a day forced the scope cuts in §5.6.
+We report the rules-only baseline (one run; it is deterministic) and the full AI pipeline (two runs), each on 32 cases, the no-critic and no-tools ablations (32 cases each) and the single-prompt baseline (15 cases). A shared free-tier cap of about 200,000 tokens a day forced the scope cuts in §5.6.
 
 ### 5.1 Overall outcome (RQ1)
 
