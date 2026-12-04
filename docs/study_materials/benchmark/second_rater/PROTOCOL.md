@@ -35,20 +35,18 @@ labels are reliable, so a second team member labelled the same cases for compari
 
 ## 4. How the second labels were produced
 
-From the labeller's own notes (branch `sharayu/cp4-protocol`):
+Confirmed by the labeller, Sharayu Jadhav:
 
-- The labelling was done by one person, Sharayu Jadhav, with AI assistance. It is not an
-  independent labelling by two people working separately.
-- The AI assistant did not open `cases.json` or the answer key, but had read the report's
-  Abstract and §7 and the reviewer-study README, which state aggregate benchmark results.
-- The labeller had seen the team chat, which named `cm-day31`, `nad-material`,
+- She labelled all 32 rows herself, by hand, against the policy (P1 to P9), the store's
+  settings and the five available photos. Only afterwards did she ask Claude to check her
+  labels. It is one person's labelling, not two people working separately.
+- She did not open the answer key (`KEY_do_not_open.json`) at any point before submitting.
+- Claude, used for the check, did not open `cases.json` or the answer key, but had read the
+  report's Abstract and §7 and the reviewer-study README, which state aggregate results.
+- She had seen the team chat, which named `cm-day31`, `nad-material`,
   `damaged-no-damage-visible` and `wrong-item-cookware` and said two "photo verified"
   labels looked wrong.
 - Rows C02 and C26 have no photo verdict, because their photos were not available.
-
-Not yet recorded by the labeller: confirmation that she did not open the answer key, and
-which rows she reviewed and changed herself after the AI-assisted draft. Until she adds
-these, treat the set as AI-assisted labels from one person.
 
 The completed sheet is `labels_second_rater_filled.csv`.
 
@@ -65,7 +63,8 @@ auto-approve and the second labeller sent to the customer or a person. Against t
 labels the rules route 27/32 correctly and the AI pipeline 26/32, so the report's main
 conclusion, that the two cannot be separated, holds under either set.
 
-Because both sets are AI-assisted, and the labeller knew which cases the team disputed,
+Because the first set was drafted with AI assistance, the second was checked with Claude,
+and the labeller knew which cases the team disputed,
 agreement between them is a consistency check, not validation.
 
 ## 5a. The standard procedure, and where ours falls short
@@ -75,7 +74,7 @@ agreement between them is a consistency check, not validation.
 | Guide | Fix a written labelling guide before anyone labels | Done (`LABELLING_GUIDE.md`) |
 | Labellers | Two or more people, ideally not the system's builders, with domain experience | Two team members; both know the system |
 | Blinding | Shuffled cases, no answers, results or discussion of hard cases | Shuffled sheet with no answers; but the key was briefly committed, and the team chat named the disputed cases |
-| Independence | Each person labels alone, without AI drafting or checking | Both sets were AI-assisted |
+| Independence | Each person labels alone, without AI drafting or checking | Second set labelled by hand, then checked with Claude; first set drafted with AI assistance |
 | Freezing | Labels saved before any comparison | Done; labels version 1 unchanged since before the first model run |
 | Agreement | Cohen's κ (above 0.6 good, above 0.8 very good) | κ = 0.76 on routes, 6/9 on photo verdicts |
 | Disagreements | Settled by discussion or a third person, saved as a new labels version | **Not done.** The four disputed routes are reported, not settled |
