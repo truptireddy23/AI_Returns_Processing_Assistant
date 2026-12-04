@@ -236,9 +236,9 @@ systems.
   approvals, and neither denied a return automatically.
 - Removing the critic changed no outcome; removing the policy tools fixed one of the two
   unsafe approvals and introduced no new one.
-- In a blind comparison, eight outside reviewers preferred and trusted a single prompt's
-  write-up wherever the two systems recommended different actions (25 to 7 helpful, 27 to 5
-  trusted), including on both of the pipeline's unsafe approvals.
+- In a blind comparison, eight outside reviewers preferred the single prompt's write-up
+  where the two systems recommended different actions (25 to 7 helpful, 27 to 5 trusted).
+  All eight found it more helpful on both of the pipeline's unsafe approvals.
 - Two of the report's documented safety gaps were fixed after the benchmark ran: the
   `nad-material` photo-claim gap and the critic's missing risk-score input (not
   `photo-ai-generated`, which is still open). See §5.2 and §7 of the final report.
@@ -258,7 +258,7 @@ systems.
 ### Reviewer preference study
 
 - **Reviewer study page:** https://claude.ai/artifact/Kki5VgrqtQQMtjyib8tgzE (blind, side-by-side comparison of the pipeline's and a single prompt's write-ups on 8 benchmark cases; sign-in required)
-- **Result:** eight reviewers preferred and trusted the single prompt's write-up wherever the two versions recommend different actions (25 to 7 helpful, 27 to 5 trusted), including on both of the pipeline's unsafe approvals. See §5.5 of the [final report](docs/FINAL_REPORT.md).
+- **Result:** eight reviewers preferred the single prompt's write-up where the two versions recommend different actions (25 to 7 helpful, 27 to 5 trusted). All eight found it more helpful on both of the pipeline's unsafe approvals. See §5.5 of the [final report](docs/FINAL_REPORT.md).
 - Materials, answers, analysis script and a simulated pilot: [`docs/study_materials/reviewer_study/`](docs/study_materials/reviewer_study/)
 
 ## Milestones Roadmap
