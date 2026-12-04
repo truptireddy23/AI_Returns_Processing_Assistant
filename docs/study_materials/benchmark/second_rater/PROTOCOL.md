@@ -20,7 +20,9 @@ labels are reliable, so a second team member labelled the same cases for compari
   return policy, clauses P1 to P9. Appendix B of the report summarises it.
 - Photos `photo_02` to `photo_06`. `photo_01` (row C02), `photo_07` (row C26) and the
   catalog photos were not available to the labeller.
-- The answer key mapping C-ids to case keys was never committed to the repository.
+- The answer key mapping C-ids to case keys was committed by mistake in the first commit of
+  PR #68 (`dff88de`) and removed the same day (`e0437f5`). It remains in the repository's
+  history, so a labeller could in principle have seen it.
 
 ## 3. What was labelled
 
@@ -65,6 +67,23 @@ conclusion, that the two cannot be separated, holds under either set.
 
 Because both sets are AI-assisted, and the labeller knew which cases the team disputed,
 agreement between them is a consistency check, not validation.
+
+## 5a. The standard procedure, and where ours falls short
+
+| Step | Standard practice | What we did |
+|---|---|---|
+| Guide | Fix a written labelling guide before anyone labels | Done (`LABELLING_GUIDE.md`) |
+| Labellers | Two or more people, ideally not the system's builders, with domain experience | Two team members; both know the system |
+| Blinding | Shuffled cases, no answers, results or discussion of hard cases | Shuffled sheet with no answers; but the key was briefly committed, and the team chat named the disputed cases |
+| Independence | Each person labels alone, without AI drafting or checking | Both sets were AI-assisted |
+| Freezing | Labels saved before any comparison | Done; labels version 1 unchanged since before the first model run |
+| Agreement | Cohen's κ (above 0.6 good, above 0.8 very good) | κ = 0.76 on routes, 6/9 on photo verdicts |
+| Disagreements | Settled by discussion or a third person, saved as a new labels version | **Not done.** The four disputed routes are reported, not settled |
+| Scoring | Score against the agreed labels; report agreement beside results | Scored against version 1, rescored against the second labels (Appendix B) |
+| Held-out cases | Label cases not used in prompt development | Not done; photo cases reuse Checkpoint 2 images |
+
+So the second labelling is a consistency check, not an independent validation. A proper
+validation needs two people outside the team, labelling held-out cases without AI help.
 
 ## 6. How outputs are scored
 

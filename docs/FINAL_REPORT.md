@@ -7,7 +7,7 @@ IS 492: Generative AI & Human-AI Systems, University of Illinois Urbana-Champaig
 
 ## Abstract
 
-Returns force a judgment between honest customers and policy abuse, and our earlier study found that general-purpose assistants approve fake damage photos and deny returns with no person involved. ReturnGuard is a deployed returns-review system in which model-backed steps check the policy, the photo and a recommendation, while a deterministic governance gate, not a model, decides what is approved automatically and sends everything else to a person for a named reason. Only a person can deny a return. On a benchmark of 32 hand-labelled synthetic cases, the AI pipeline routed 93.8% of cases correctly against 90.6% for rules alone, a difference we cannot distinguish from chance, and both made two unsafe automatic approvals. Their errors differ in kind: rules cannot read notes, and the AI over-trusts photos it judges genuine. Neither denied a return automatically. In a blind comparison, eight reviewers preferred and trusted a single prompt's write-up wherever the two recommended different actions, including both unsafe approvals.
+Returns force a judgment between honest customers and policy abuse, and our earlier study found that general-purpose assistants approve fake damage photos and deny returns with no person involved. ReturnGuard is a deployed returns-review system in which model-backed steps check the policy, the photo and a recommendation, while a deterministic governance gate, not a model, decides what is approved automatically and sends everything else to a person for a named reason. Only a person can deny a return. On a benchmark of 32 hand-labelled synthetic cases, the AI pipeline routed 93.8% of cases correctly against 90.6% for rules alone, a difference we cannot distinguish from chance, and both made two unsafe automatic approvals. Their errors differ in kind: rules cannot read notes, and the AI over-trusts photos it judges genuine. Neither denied a return automatically. In a blind comparison, eight reviewers mostly preferred and trusted a single prompt's write-up where the two recommended different actions, and all eight found it more helpful on both unsafe approvals.
 
 ---
 
@@ -22,7 +22,7 @@ ReturnGuard responds with a governed design. A rule-based data check runs before
 This report makes three contributions:
 
 1. **A deployed system** (customer shop, reviewer workspace, admin oversight) in which the boundary between AI judgment and human decision rights is enforced in code and in the database, not in a prompt.
-2. **A reproducible benchmark** of 32 hand-labelled synthetic cases in 13 categories drawn from the failure modes of Checkpoints 2 and 3, with a runner that sends every case through the production pipeline and gate, and a scorer that produces every metric and figure here.
+2. **A reproducible benchmark** of 32 labelled synthetic cases in 13 categories drawn from the failure modes of Checkpoints 2 and 3, with a runner that sends every case through the production pipeline and gate, and a scorer that produces every metric and figure here.
 3. **An empirical comparison** of a rules-only baseline, the model pipeline, two ablations and a single-prompt baseline, centred on unsafe automatic approvals, plus a blind reviewer study with eight people.
 
 ## 2. Related Work
@@ -168,7 +168,7 @@ The route-accuracy and safety charts in §5.1 include all five variants.
 
 \* Run on 15 of the 32 cases, not a random subset (§5.6). Its figures are not directly comparable to the other three columns' full 32-case numbers.
 
-The two charts in §5.1 plot all five variants. Expected vs. actual routes, full pipeline and no policy tools:
+§5.1's charts plot all five variants. Routes, full pipeline vs. no tools:
 
 ![Routes, full AI pipeline](figures/confusion_model.svg)
 
