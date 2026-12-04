@@ -14,11 +14,12 @@ import {
   SYSTEM_NAMES,
   SYSTEM_ORDER,
   type StudyResults,
+  type StudySummary,
   type StudySystem,
 } from "../study";
 
-type SystemStats = StudyResults["systems"][number];
-type PairStats = StudyResults["pairs"][number];
+type SystemStats = StudySummary["systems"][number];
+type PairStats = StudySummary["pairs"][number];
 
 function pValue(p: number | null | undefined): string {
   if (p === null || p === undefined) return "—";
@@ -85,6 +86,26 @@ export default function UserStudyResultsPage() {
         />
       ) : null}
       {r && r.votes > 0 ? <Results r={r} /> : null}
+      {r?.simulated ? (
+        <section
+          className="card flex flex-col gap-6 border-amber-300/70 p-6 dark:border-amber-800/60"
+          aria-labelledby="simulated-heading"
+        >
+          <div className="flex flex-col gap-2">
+            <span className="badge badge-warning w-fit">Simulated · not people</span>
+            <h2 id="simulated-heading" className="text-xl font-semibold tracking-tight">
+              Simulated pilot: AI personas, not people
+            </h2>
+            <p className="muted max-w-3xl text-sm leading-relaxed">
+              Before the study went live, nine simulated personas took it on a local copy to test the page. Every
+              answer and comment below was written by an AI model (Claude) playing a persona, so these are not
+              participants and are never counted in the results above. Personas and their answers:{" "}
+              <code>app/user_study/simulated_pilot</code> in the project repository.
+            </p>
+          </div>
+          <Results r={r.simulated} simulated />
+        </section>
+      ) : null}
       <SystemsCompared />
     </div>
   );
@@ -176,13 +197,13 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Results({ r }: { r: StudyResults }) {
+function Results({ r, simulated = false }: { r: StudySummary; simulated?: boolean }) {
   const ranked = [...r.systems].sort((x, y) => (y.win_rate ?? -1) - (x.win_rate ?? -1));
   return (
     <>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat label="Comparisons" value={String(r.votes)} />
-        <Stat label="Participants" value={String(r.participants)} />
+        <Stat label={simulated ? "Simulated personas" : "Participants"} value={String(r.participants)} />
         <Stat label="Cases compared" value={String(r.cases.length)} />
         <Stat
           label="Median time per case"

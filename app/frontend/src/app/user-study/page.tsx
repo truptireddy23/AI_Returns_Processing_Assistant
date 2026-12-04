@@ -135,9 +135,14 @@ function Intro({ remaining, answered, onStart }: { remaining: number; answered: 
         <li>Say which one you would trust enough to act on.</li>
         <li>Add a comment if something is missing, wrong or misleading (optional).</li>
       </ul>
+      <p className="muted text-sm leading-relaxed">
+        Taking part is voluntary and you can stop at any time. Answers are stored without your name and used only for our IS
+        492 class project at UIUC. This page doesn&apos;t ask you to sign in: your browser keeps a random ID so your answers
+        stay together, and nothing else about you is collected.
+      </p>
       <p className="subtle text-xs leading-relaxed">
-        Anonymous: no name, email or account is collected. The cases and customers are made up. Comments appear on the public
-        results page with any contact details removed. It takes about a minute per case.
+        The cases and customers are made up. Comments appear on the public results page with any contact details removed. It
+        takes about a minute per case.
       </p>
       {remaining > 0 ? (
         <div className="flex flex-wrap items-center gap-3">

@@ -1997,6 +1997,7 @@
         "type": "object"
       },
       "ResultsOut": {
+        "description": "Human answers at the top level; the simulated pilot kept apart, never mixed in.",
         "properties": {
           "cases": {
             "items": {
@@ -2033,6 +2034,16 @@
           "participants": {
             "title": "Participants",
             "type": "integer"
+          },
+          "simulated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "systems": {
             "items": {
@@ -2444,6 +2455,68 @@
         ],
         "title": "StudyChoice",
         "type": "string"
+      },
+      "StudySummary": {
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStats"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "comments": {
+            "items": {
+              "$ref": "#/components/schemas/CommentOut"
+            },
+            "title": "Comments",
+            "type": "array"
+          },
+          "median_seconds_per_comparison": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Seconds Per Comparison"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/PairStats"
+            },
+            "title": "Pairs",
+            "type": "array"
+          },
+          "participants": {
+            "title": "Participants",
+            "type": "integer"
+          },
+          "systems": {
+            "items": {
+              "$ref": "#/components/schemas/SystemStats"
+            },
+            "title": "Systems",
+            "type": "array"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "votes",
+          "participants",
+          "median_seconds_per_comparison",
+          "systems",
+          "pairs",
+          "cases",
+          "comments"
+        ],
+        "title": "StudySummary",
+        "type": "object"
       },
       "StudySystem": {
         "description": "The systems compared in the user study (app/user_study). Participants see\nonly \"Response A\" and \"Response B\"; these names are for the results page.",
