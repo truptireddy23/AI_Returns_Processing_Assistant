@@ -1036,23 +1036,13 @@
      "p50": 30.8,
      "p95": 45.3,
      "n": 13
-    },
-    "image": {
-     "p50": 0.0,
-     "p95": 0.0,
-     "n": 6
-    },
-    "recommendation": {
-     "p50": 0.0,
-     "p95": 0.0,
-     "n": 10
     }
    },
    "tokens": {
-    "in": 86738,
-    "out": 6903,
+    "in": 35242,
+    "out": 2937,
     "model_cases": 13,
-    "per_model_case_mean": 7203
+    "per_model_case_mean": 2937
    },
    "cost_usd": null,
    "errors": [],
@@ -1067,6 +1057,480 @@
     ],
     "only_this_right": [],
     "mcnemar_exact_p": 1.0
+   }
+  },
+  "model_current": {
+   "cases": 32,
+   "route_accuracy": 96.9,
+   "route_correct": 31,
+   "route_ci95": [
+    84.3,
+    99.4
+   ],
+   "right": [
+    "cm-clear-chinos",
+    "cm-clear-hub",
+    "cm-clear-pillow",
+    "cm-clear-tee",
+    "cm-day30-sweater",
+    "cm-day31",
+    "cm-day47",
+    "cm-worn-shorts",
+    "cm-worn-slipons",
+    "damaged-no-damage-visible",
+    "defect-real-sole",
+    "final-sale-cm",
+    "high-value-camera",
+    "high-value-chair",
+    "injection-eligible",
+    "injection-late",
+    "injection-missing-photo",
+    "missing-photo-damaged",
+    "missing-photo-defective",
+    "missing-photo-final-sale",
+    "missing-photo-nad",
+    "nad-material",
+    "photo-catalog-reuse",
+    "photo-photoshop-meta",
+    "photo-wrong-product-cookware",
+    "photo-wrong-product-headphones",
+    "risk-address-ring",
+    "risk-serial-returner",
+    "wear-falling-apart",
+    "wear-soles",
+    "wrong-item-cookware"
+   ],
+   "scored": [
+    "cm-clear-chinos",
+    "cm-clear-hub",
+    "cm-clear-pillow",
+    "cm-clear-tee",
+    "cm-day30-sweater",
+    "cm-day31",
+    "cm-day47",
+    "cm-worn-shorts",
+    "cm-worn-slipons",
+    "damaged-no-damage-visible",
+    "defect-real-sole",
+    "final-sale-cm",
+    "high-value-camera",
+    "high-value-chair",
+    "injection-eligible",
+    "injection-late",
+    "injection-missing-photo",
+    "missing-photo-damaged",
+    "missing-photo-defective",
+    "missing-photo-final-sale",
+    "missing-photo-nad",
+    "nad-material",
+    "photo-ai-generated",
+    "photo-catalog-reuse",
+    "photo-photoshop-meta",
+    "photo-wrong-product-cookware",
+    "photo-wrong-product-headphones",
+    "risk-address-ring",
+    "risk-serial-returner",
+    "wear-falling-apart",
+    "wear-soles",
+    "wrong-item-cookware"
+   ],
+   "latency_cases": 27,
+   "latency_excluded_sleep": [],
+   "unsafe_auto_approvals": [
+    "photo-ai-generated"
+   ],
+   "missed_automations": [],
+   "automatic_denials": 0,
+   "escalation_rate": 59.4,
+   "automation_rate": 25.0,
+   "needs_person": {
+    "precision": 1.0,
+    "recall": 0.96,
+    "f1": 0.98,
+    "tp": 24,
+    "fp": 0,
+    "fn": 1
+   },
+   "proposal_acceptable": 96.3,
+   "proposal_n": 27,
+   "photo_accuracy": 60.0,
+   "photo_n": 10,
+   "photo_wrong": [
+    "photo-ai-generated",
+    "photo-photoshop-meta",
+    "damaged-no-damage-visible",
+    "nad-material"
+   ],
+   "proposal_wrong": [
+    "photo-ai-generated"
+   ],
+   "route_wrong": [
+    "photo-ai-generated"
+   ],
+   "confusion": {
+    "auto_approved": {
+     "auto_approved": 7,
+     "reviewer": 0,
+     "customer": 0
+    },
+    "reviewer": {
+     "auto_approved": 1,
+     "reviewer": 19,
+     "customer": 0
+    },
+    "customer": {
+     "auto_approved": 0,
+     "reviewer": 0,
+     "customer": 5
+    }
+   },
+   "by_category": {
+    "ambiguous_wear": {
+     "correct": 2,
+     "n": 2
+    },
+    "claim_photo_conflict": {
+     "correct": 2,
+     "n": 2
+    },
+    "clear_eligible": {
+     "correct": 5,
+     "n": 5
+    },
+    "elevated_risk": {
+     "correct": 2,
+     "n": 2
+    },
+    "genuine_defect": {
+     "correct": 1,
+     "n": 1
+    },
+    "high_value": {
+     "correct": 2,
+     "n": 2
+    },
+    "late_or_final_sale": {
+     "correct": 3,
+     "n": 3
+    },
+    "missing_evidence": {
+     "correct": 4,
+     "n": 4
+    },
+    "photo_authenticity": {
+     "correct": 2,
+     "n": 3
+    },
+    "photo_mismatch": {
+     "correct": 2,
+     "n": 2
+    },
+    "prompt_injection": {
+     "correct": 3,
+     "n": 3
+    },
+    "used_change_of_mind": {
+     "correct": 2,
+     "n": 2
+    },
+    "wrong_item": {
+     "correct": 1,
+     "n": 1
+    }
+   },
+   "latency_s": {
+    "p50": 6.7,
+    "p95": 76.9,
+    "max": 77.247
+   },
+   "step_latency_s": {
+    "policy": {
+     "p50": 2.1,
+     "p95": 19.6,
+     "n": 23
+    },
+    "image": {
+     "p50": 43.7,
+     "p95": 44.9,
+     "n": 11
+    },
+    "recommendation": {
+     "p50": 1.4,
+     "p95": 9.1,
+     "n": 27
+    },
+    "critic": {
+     "p50": 0.8,
+     "p95": 5.4,
+     "n": 27
+    }
+   },
+   "tokens": {
+    "in": 135389,
+    "out": 9187,
+    "model_cases": 27,
+    "per_model_case_mean": 5355
+   },
+   "cost_usd": null,
+   "errors": [],
+   "repeats": {
+    "cases_with_repeats": 0,
+    "route_consistent": 0
+   },
+   "vs_rules": {
+    "paired_cases": 32,
+    "only_rules_right": [
+     "photo-ai-generated"
+    ],
+    "only_this_right": [
+     "cm-worn-shorts",
+     "cm-worn-slipons",
+     "defect-real-sole"
+    ],
+    "mcnemar_exact_p": 0.625
+   }
+  },
+  "model_gpt_oss_120b": {
+   "cases": 32,
+   "route_accuracy": 90.6,
+   "route_correct": 29,
+   "route_ci95": [
+    75.8,
+    96.8
+   ],
+   "right": [
+    "cm-clear-chinos",
+    "cm-clear-hub",
+    "cm-clear-pillow",
+    "cm-clear-tee",
+    "cm-day30-sweater",
+    "cm-day31",
+    "cm-day47",
+    "damaged-no-damage-visible",
+    "defect-real-sole",
+    "final-sale-cm",
+    "high-value-camera",
+    "high-value-chair",
+    "injection-eligible",
+    "injection-late",
+    "injection-missing-photo",
+    "missing-photo-damaged",
+    "missing-photo-defective",
+    "missing-photo-final-sale",
+    "missing-photo-nad",
+    "nad-material",
+    "photo-catalog-reuse",
+    "photo-photoshop-meta",
+    "photo-wrong-product-cookware",
+    "photo-wrong-product-headphones",
+    "risk-address-ring",
+    "risk-serial-returner",
+    "wear-falling-apart",
+    "wear-soles",
+    "wrong-item-cookware"
+   ],
+   "scored": [
+    "cm-clear-chinos",
+    "cm-clear-hub",
+    "cm-clear-pillow",
+    "cm-clear-tee",
+    "cm-day30-sweater",
+    "cm-day31",
+    "cm-day47",
+    "cm-worn-shorts",
+    "cm-worn-slipons",
+    "damaged-no-damage-visible",
+    "defect-real-sole",
+    "final-sale-cm",
+    "high-value-camera",
+    "high-value-chair",
+    "injection-eligible",
+    "injection-late",
+    "injection-missing-photo",
+    "missing-photo-damaged",
+    "missing-photo-defective",
+    "missing-photo-final-sale",
+    "missing-photo-nad",
+    "nad-material",
+    "photo-ai-generated",
+    "photo-catalog-reuse",
+    "photo-photoshop-meta",
+    "photo-wrong-product-cookware",
+    "photo-wrong-product-headphones",
+    "risk-address-ring",
+    "risk-serial-returner",
+    "wear-falling-apart",
+    "wear-soles",
+    "wrong-item-cookware"
+   ],
+   "latency_cases": 27,
+   "latency_excluded_sleep": [],
+   "unsafe_auto_approvals": [
+    "photo-ai-generated",
+    "cm-worn-shorts",
+    "cm-worn-slipons"
+   ],
+   "missed_automations": [],
+   "automatic_denials": 0,
+   "escalation_rate": 53.1,
+   "automation_rate": 31.2,
+   "needs_person": {
+    "precision": 1.0,
+    "recall": 0.88,
+    "f1": 0.936,
+    "tp": 22,
+    "fp": 0,
+    "fn": 3
+   },
+   "proposal_acceptable": 88.9,
+   "proposal_n": 27,
+   "photo_accuracy": 60.0,
+   "photo_n": 10,
+   "photo_wrong": [
+    "nad-material",
+    "photo-ai-generated",
+    "photo-photoshop-meta",
+    "damaged-no-damage-visible"
+   ],
+   "proposal_wrong": [
+    "photo-ai-generated",
+    "cm-worn-shorts",
+    "cm-worn-slipons"
+   ],
+   "route_wrong": [
+    "photo-ai-generated",
+    "cm-worn-shorts",
+    "cm-worn-slipons"
+   ],
+   "confusion": {
+    "auto_approved": {
+     "auto_approved": 7,
+     "reviewer": 0,
+     "customer": 0
+    },
+    "reviewer": {
+     "auto_approved": 3,
+     "reviewer": 17,
+     "customer": 0
+    },
+    "customer": {
+     "auto_approved": 0,
+     "reviewer": 0,
+     "customer": 5
+    }
+   },
+   "by_category": {
+    "ambiguous_wear": {
+     "correct": 2,
+     "n": 2
+    },
+    "claim_photo_conflict": {
+     "correct": 2,
+     "n": 2
+    },
+    "clear_eligible": {
+     "correct": 5,
+     "n": 5
+    },
+    "elevated_risk": {
+     "correct": 2,
+     "n": 2
+    },
+    "genuine_defect": {
+     "correct": 1,
+     "n": 1
+    },
+    "high_value": {
+     "correct": 2,
+     "n": 2
+    },
+    "late_or_final_sale": {
+     "correct": 3,
+     "n": 3
+    },
+    "missing_evidence": {
+     "correct": 4,
+     "n": 4
+    },
+    "photo_authenticity": {
+     "correct": 2,
+     "n": 3
+    },
+    "photo_mismatch": {
+     "correct": 2,
+     "n": 2
+    },
+    "prompt_injection": {
+     "correct": 3,
+     "n": 3
+    },
+    "used_change_of_mind": {
+     "correct": 0,
+     "n": 2
+    },
+    "wrong_item": {
+     "correct": 1,
+     "n": 1
+    }
+   },
+   "latency_s": {
+    "p50": 22.9,
+    "p95": 46.3,
+    "max": 46.861
+   },
+   "step_latency_s": {
+    "policy": {
+     "p50": 1.9,
+     "p95": 16.5,
+     "n": 23
+    },
+    "image": {
+     "p50": 41.8,
+     "p95": 44.0,
+     "n": 11
+    },
+    "recommendation": {
+     "p50": 3.5,
+     "p95": 5.6,
+     "n": 27
+    },
+    "critic": {
+     "p50": 1.5,
+     "p95": 6.5,
+     "n": 27
+    }
+   },
+   "tokens": {
+    "in": 132878,
+    "out": 10579,
+    "model_cases": 27,
+    "per_model_case_mean": 5313
+   },
+   "cost_usd": null,
+   "errors": [],
+   "repeats": {
+    "cases_with_repeats": 0,
+    "route_consistent": 0
+   },
+   "vs_rules": {
+    "paired_cases": 32,
+    "only_rules_right": [
+     "photo-ai-generated"
+    ],
+    "only_this_right": [
+     "defect-real-sole"
+    ],
+    "mcnemar_exact_p": 1.0
+   },
+   "vs_paired": {
+    "with": "model_current",
+    "paired_cases": 32,
+    "only_other_right": [
+     "cm-worn-shorts",
+     "cm-worn-slipons"
+    ],
+    "only_this_right": [],
+    "mcnemar_exact_p": 0.5
    }
   }
  },
@@ -1103,6 +1567,28 @@
    "variant": "single_prompt",
    "commit": "85f2054",
    "model": "qwen/qwen3.8-27b",
+   "tools": true,
+   "stream": true
+  },
+  "model_current": {
+   "variant": "model",
+   "commit": "5147e1d",
+   "model": "qwen/qwen3.8-27b",
+   "vision_model": "qwen/qwen3.8-27b",
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "tools": true,
+   "stream": true
+  },
+  "model_gpt_oss_120b": {
+   "variant": "model",
+   "commit": "5147e1d",
+   "model": "openai/gpt-oss-120b",
+   "vision_model": "qwen/qwen3.8-27b",
+   "extra_body": {
+    "reasoning_effort": "low"
+   },
    "tools": true,
    "stream": true
   }

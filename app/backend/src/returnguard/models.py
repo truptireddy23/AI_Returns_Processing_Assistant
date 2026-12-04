@@ -623,3 +623,61 @@ class AgreementSample(Base):
         _enum(EscalationReason, "sample_reason")
     )
     created_at: Mapped[datetime] = _created_at()
+
+
+# --- User study ---------------------------------------------------------------
+
+
+class StudySystem(enum.StrEnum):
+    """The systems compared in the user study (app/user_study). Participants see
+    only "Response A" and "Response B"; these names are for the results page."""
+
+    QWEN = "qwen"  # the full pipeline, Qwen for every step
+    GPT_OSS = "gpt_oss"  # the full pipeline, gpt-oss-120b for the text steps
+    SINGLE = "single"  # the single-prompt baseline
+
+
+class StudyChoice(enum.StrEnum):
+    A = "a"
+    B = "b"
+    TIE = "tie"
+    BOTH_BAD = "both_bad"
+
+
+class StudyTrust(enum.StrEnum):
+    A = "a"
+    B = "b"
+    TIE = "tie"
+    NEITHER = "neither"
+
+
+class UserStudyVote(Base):
+    """One anonymous participant's comparison of two systems' write-ups on one case.
+
+    Which system was shown as A is stored with the answer, so no order has to be
+    inferred later. No account, name or address is recorded: the participant id is
+    a random UUID their browser keeps. One vote per participant and case; sending
+    it again (a retry, or a changed answer) replaces it.
+    """
+
+    __tablename__ = "user_study_votes"
+    __table_args__ = (
+        UniqueConstraint("participant_id", "case_id"),
+        CheckConstraint("system_a <> system_b", name="different_systems"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    participant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    case_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    system_a: Mapped[StudySystem] = mapped_column(
+        _enum(StudySystem, "study_system_a"), nullable=False
+    )
+    system_b: Mapped[StudySystem] = mapped_column(
+        _enum(StudySystem, "study_system_b"), nullable=False
+    )
+    better: Mapped[StudyChoice] = mapped_column(_enum(StudyChoice, "study_better"), nullable=False)
+    trust: Mapped[StudyTrust] = mapped_column(_enum(StudyTrust, "study_trust"), nullable=False)
+    comment: Mapped[str | None] = mapped_column(Text)
+    # Time from showing the pair to submitting, for spotting click-through answers.
+    elapsed_ms: Mapped[int | None] = mapped_column(Integer)
+    created_at: Mapped[datetime] = _created_at()

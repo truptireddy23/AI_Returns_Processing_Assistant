@@ -1,5 +1,7 @@
 """Runtime settings, read from environment variables (and `.env` in local runs)."""
 
+import os
+import re
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
@@ -11,6 +13,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # app/.env, wherever the process is started from (inside Docker the file doesn't
 # exist and the variables come from docker-compose instead).
 APP_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+
+_NUMBERED_CHAT_KEY = re.compile(r"chat_api_key_(\d+)", re.IGNORECASE)
 
 
 class Settings(BaseSettings):
@@ -60,11 +64,17 @@ class Settings(BaseSettings):
     login_rate_limit: str = "10/minute"  # per client IP
     login_account_failure_limit: str = "20/hour"  # failed attempts per account
     signup_rate_limit: str = "5/hour"  # new accounts per client IP
+    # Demo: anyone can sign in as this one reviewer account with a single click
+    # (no password), so a live demo can open the review queue directly. It must
+    # name an existing, active *reviewer*; admins and customers are never signed in
+    # this way. Empty = off. Turn it off again after the demo.
+    demo_reviewer_email: str = ""
 
     # Public write endpoints (per client IP)
     checkout_rate_limit: str = "10/minute"
     return_rate_limit: str = "10/minute"
     chat_rate_limit: str = "20/minute"
+    user_study_rate_limit: str = "60/minute"  # anonymous study answers
 
     # Return photo storage. With AWS_ENDPOINT_URL_S3 set (Neon Object Storage,
     # pulled by `neon env pull`), photos go to the S3 bucket; otherwise to a
@@ -94,6 +104,11 @@ class Settings(BaseSettings):
     chat_api_key: SecretStr = Field(
         SecretStr(""), validation_alias=AliasChoices("chat_api_key", "openai_api_key")
     )
+    # More keys for the same provider and model, used in turn: a 429 on the current
+    # key (a per-minute or daily cap) moves to the next one at once; the last untried
+    # key waits out its 429s (CHAT_MAX_RETRIES). Set as CHAT_API_KEY_2, CHAT_API_KEY_3,
+    # ...; _collect_numbered_chat_keys fills this.
+    chat_api_key_fallbacks: list[SecretStr] = []
     chat_base_url: str = Field(
         "", validation_alias=AliasChoices("chat_base_url", "openai_chat_base_url")
     )
@@ -109,6 +124,13 @@ class Settings(BaseSettings):
     # Provider-specific request fields, as JSON, sent as-is with every chat call,
     # e.g. CHAT_EXTRA_BODY={"reasoning_effort": "none"} for Qwen on Groq.
     chat_extra_body: dict[str, Any] = {}
+    # The model for calls that carry photos (the photo step). Empty means CHAT_MODEL;
+    # set it to keep photos on a vision model while the text steps use one without
+    # vision, e.g. CHAT_MODEL=openai/gpt-oss-120b with VISION_MODEL=qwen/qwen3.8-27b.
+    # Same provider and keys as chat.
+    vision_model: str = ""
+    # CHAT_EXTRA_BODY for VISION_MODEL. Unset means CHAT_EXTRA_BODY.
+    vision_extra_body: dict[str, Any] | None = None
     # Retries on 429/5xx, honoring the provider's Retry-After. Free tiers with a
     # low tokens-per-minute cap need more than the SDK's default of 2.
     chat_max_retries: int = 2
@@ -141,6 +163,27 @@ class Settings(BaseSettings):
     def _blank_means_unset(cls, value: object) -> object:
         # `EMBEDDING_DIMENSIONS=` in .env (as in .env.example) means "not set".
         return None if value == "" else value
+
+    @model_validator(mode="before")
+    @classmethod
+    def _collect_numbered_chat_keys(cls, data: Any) -> Any:
+        """CHAT_API_KEY_2, CHAT_API_KEY_3, ... in numeric order. Values from .env
+        arrive in `data`; process variables (Docker's env_file, Vercel) don't, as the
+        names aren't fields, so read those too. The environment wins over .env, as
+        for every other setting, and a blank value means unset."""
+        if not isinstance(data, dict) or "chat_api_key_fallbacks" in data:
+            return data
+        found: dict[int, str] = {}
+        for source in (data, os.environ):
+            for name, value in source.items():
+                match = _NUMBERED_CHAT_KEY.fullmatch(name)
+                if not match:
+                    continue
+                if value:
+                    found[int(match.group(1))] = str(value)
+                else:
+                    found.pop(int(match.group(1)), None)
+        return {**data, "chat_api_key_fallbacks": [found[n] for n in sorted(found)]}
 
     @model_validator(mode="after")
     def _production_guards(self) -> "Settings":

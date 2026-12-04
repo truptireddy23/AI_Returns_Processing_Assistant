@@ -428,7 +428,7 @@ function Evidence({ c }: { c: ReviewCase }) {
       <div className="grid grid-cols-2 gap-4">
         <figure className="flex flex-col gap-1.5">
           {c.product_photo_url ? (
-            <Image src={c.product_photo_url} alt={`Catalog photo of ${c.product_name}`} width={240} height={240} unoptimized className="aspect-square w-full rounded-xl border border-zinc-200 bg-white object-contain p-2 dark:border-zinc-800" />
+            <Image src={c.product_photo_url} alt={`Catalog photo of ${c.product_name}`} width={240} height={240} className="aspect-square w-full rounded-xl border border-zinc-200 bg-white object-contain p-2 dark:border-zinc-800" />
           ) : (
             <div className="flex aspect-square items-center justify-center rounded-xl border border-dashed border-zinc-300 text-xs text-zinc-500 dark:border-zinc-700">No catalog photo</div>
           )}

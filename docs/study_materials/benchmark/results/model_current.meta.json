@@ -1,0 +1,11 @@
+{
+ "variant": "model",
+ "commit": "5147e1d",
+ "model": "qwen/qwen3.8-27b",
+ "vision_model": "qwen/qwen3.8-27b",
+ "extra_body": {
+  "reasoning_effort": "none"
+ },
+ "tools": true,
+ "stream": true
+}

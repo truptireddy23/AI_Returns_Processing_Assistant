@@ -10,7 +10,8 @@ gate, measured, and rolled back, so cases never influence each other (e.g. throu
 shared-address risk) and nothing touches the shared Neon database. Photos live in a
 temporary local folder.
 
-Results are appended to docs/study_materials/benchmark/results/<variant>.jsonl, one
+Results are appended to docs/study_materials/benchmark/results/<variant>.jsonl (or
+<name>.jsonl with --name, e.g. a run with another CHAT_MODEL), one
 row per (case, repeat). Rows already present are skipped, so a run can be resumed,
 e.g. the next day when the provider's daily token quota resets. A rate-limit or quota
 error stops the run without writing a row for that case.
@@ -623,7 +624,8 @@ async def main_async(args: argparse.Namespace) -> int:
     spec = json.loads((BENCH / "cases.json").read_text())
     out_dir = BENCH / "results"
     out_dir.mkdir(exist_ok=True)
-    out_path = out_dir / f"{args.variant}.jsonl"
+    name = args.name or args.variant
+    out_path = out_dir / f"{name}.jsonl"
     if args.child_case:
         return await run_child(args, spec, out_path)
 
@@ -654,10 +656,14 @@ async def main_async(args: argparse.Namespace) -> int:
         "variant": args.variant,
         "commit": git_commit(),
         "model": None if args.variant == "rules" else settings.chat_model,
+        "vision_model": None
+        if args.variant == "rules"
+        else (settings.vision_model or settings.chat_model),
+        "extra_body": None if args.variant == "rules" else settings.chat_extra_body,
         "tools": settings.chat_tools_enabled and args.variant != "model_no_tools",
         "stream": settings.chat_stream_enabled,
     }
-    (out_dir / f"{args.variant}.meta.json").write_text(json.dumps(meta, indent=1))
+    (out_dir / f"{name}.meta.json").write_text(json.dumps(meta, indent=1))
     await db.dispose_engine()
 
     model_cases = written = 0
@@ -684,6 +690,8 @@ async def main_async(args: argparse.Namespace) -> int:
                 "--child-repeat",
                 str(repeat),
             ]
+            if args.name:
+                cmd += ["--name", args.name]
             for attempt in (1, 2):
                 try:
                     proc = await asyncio.to_thread(
@@ -721,6 +729,11 @@ def main() -> None:
         help="stop after this many cases that call the model (quota budget)",
     )
     parser.add_argument("--only", nargs="*", help="case keys to run")
+    parser.add_argument(
+        "--name",
+        help="results file name (default: the variant), e.g. to keep a run with another "
+        "CHAT_MODEL beside the original",
+    )
     parser.add_argument("--child-case", help=argparse.SUPPRESS)
     parser.add_argument("--child-repeat", type=int, default=1, help=argparse.SUPPRESS)
     args = parser.parse_args()

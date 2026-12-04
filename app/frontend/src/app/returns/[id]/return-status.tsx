@@ -26,6 +26,11 @@ const STEP_OF: Record<ReturnStatus, number> = {
 const POLL_WHILE: ReturnStatus[] = ["submitted", "checking"];
 const POLL_START_MS = 1500;
 const POLL_MAX_MS = 30_000;
+// While a person reviews it, check slowly and only while the tab is visible (and
+// at once when the customer comes back to it), so a decision shows up without a
+// reload but a background tab doesn't keep the database awake.
+const WATCH_WHILE: ReturnStatus[] = ["under_review"];
+const WATCH_MS = 20_000;
 
 export function ReturnStatusView() {
   return <RequireRole roles={["customer", "reviewer", "admin"]}>{() => <Status />}</RequireRole>;
@@ -44,7 +49,10 @@ function Status() {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let delay = POLL_START_MS;
+    let watching = false;
     async function load() {
+      clearTimeout(timer);
+      watching = false;
       try {
         const { data, error, response } = await api.GET("/api/returns/{return_id}", {
           params: { path: { return_id: id } },
@@ -58,6 +66,9 @@ function Status() {
           if (POLL_WHILE.includes(data.status)) {
             timer = setTimeout(load, delay);
             delay = Math.min(POLL_MAX_MS, Math.round(delay * 1.5));
+          } else if (WATCH_WHILE.includes(data.status)) {
+            watching = true;
+            if (document.visibilityState === "visible") timer = setTimeout(load, WATCH_MS);
           }
         } else {
           setError(errorMessage(error, "We couldn't load this return."));
@@ -70,10 +81,16 @@ function Status() {
         delay = Math.min(POLL_MAX_MS, Math.round(delay * 1.5));
       }
     }
+    function onVisible() {
+      if (watching && document.visibilityState === "visible") load();
+      else if (document.visibilityState === "hidden" && watching) clearTimeout(timer);
+    }
+    document.addEventListener("visibilitychange", onVisible);
     load();
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [id, reload]);
 
@@ -156,7 +173,7 @@ function Status() {
           <dt className="eyebrow">Item</dt>
           <dd className="flex items-center gap-3">
             {ret.product_photo_url ? (
-              <Image src={ret.product_photo_url} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-lg border border-zinc-100 bg-white object-contain p-0.5 dark:border-zinc-800" />
+              <Image src={ret.product_photo_url} alt="" width={40} height={40} className="h-10 w-10 rounded-lg border border-zinc-100 bg-white object-contain p-0.5 dark:border-zinc-800" />
             ) : null}
             <span className="font-medium">{ret.product_name}</span>
           </dd>

@@ -172,6 +172,46 @@ async def login(
     return AuthState(user=_user_out(user), csrf_token=session.csrf_token)
 
 
+class DemoReviewerState(BaseModel):
+    enabled: bool
+    display_name: str | None = None
+
+
+async def _demo_reviewer(db: AsyncSession) -> User | None:
+    """The configured demo reviewer, or None when the demo sign-in is off."""
+    email = get_settings().demo_reviewer_email.strip().lower()
+    if not email:
+        return None
+    user = await db.scalar(select(User).where(func.lower(User.email) == email))
+    if user is None or user.role != Role.REVIEWER or not user.is_active:
+        return None
+    return user
+
+
+@router.get("/demo-reviewer", response_model=DemoReviewerState)
+async def demo_reviewer_state(db: DbSession) -> DemoReviewerState:
+    """Whether the one-click demo reviewer sign-in is available."""
+    user = await _demo_reviewer(db)
+    return DemoReviewerState(
+        enabled=user is not None, display_name=user.display_name if user else None
+    )
+
+
+@router.post(
+    "/demo-reviewer",
+    response_model=AuthState,
+    dependencies=[Depends(rate_limit(get_settings().login_rate_limit, "login"))],
+)
+async def demo_reviewer_login(request: Request, response: Response, db: DbSession) -> AuthState:
+    """Sign in as the demo reviewer without a password. Off unless DEMO_REVIEWER_EMAIL is set."""
+    user = await _demo_reviewer(db)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "The demo reviewer sign-in is off")
+    session = await _start_session(db, user, request, response, action="auth.demo_login")
+    log.info("auth.demo_login", user_id=str(user.id))
+    return AuthState(user=_user_out(user), csrf_token=session.csrf_token)
+
+
 @router.post(
     "/signup",
     response_model=AuthState,

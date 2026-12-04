@@ -14,6 +14,8 @@ type AuthResult = { ok: true; user: User } | { ok: false; message: string };
 type AuthContextValue = AuthState & {
   login: (email: string, password: string) => Promise<AuthResult>;
   signup: (email: string, password: string, displayName: string) => Promise<AuthResult>;
+  /** One-click sign-in as the demo reviewer (only when the server has it switched on). */
+  demoReviewerLogin: () => Promise<AuthResult>;
   /** Ends the session. Resolves false if the server couldn't, so the UI never
    * shows a signed-out state while the session is still live. */
   logout: () => Promise<boolean>;
@@ -69,6 +71,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { ok: true as const, user: data.user };
   }, []);
 
+  const demoReviewerLogin = useCallback(async () => {
+    const { data, error, response } = await api.POST("/api/auth/demo-reviewer");
+    if (!data) {
+      const fallback =
+        response.status === 429 ? "Too many attempts. Please wait and try again." : "The demo reviewer isn't available.";
+      return { ok: false as const, message: errorMessage(error, fallback) };
+    }
+    setCsrfToken(data.csrf_token);
+    setState({ status: "signed_in", user: data.user });
+    return { ok: true as const, user: data.user };
+  }, []);
+
   const logout = useCallback(async () => {
     let status: number;
     try {
@@ -83,7 +97,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return true;
   }, []);
 
-  const value = useMemo(() => ({ ...state, login, signup, logout }), [state, login, signup, logout]);
+  const value = useMemo(
+    () => ({ ...state, login, signup, demoReviewerLogin, logout }),
+    [state, login, signup, demoReviewerLogin, logout],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

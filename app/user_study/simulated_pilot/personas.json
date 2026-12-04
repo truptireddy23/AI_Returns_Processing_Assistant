@@ -1,0 +1,131 @@
+{
+ "note": "Simulated pilot: one author (Claude) answering as each persona, from the write-ups and photos shown on the study page. Not human participants. Answers name the system judged better; the runner maps them to A/B as shown.",
+ "personas": [
+  {
+   "id": 1, "name": "Maya", "profile": "New user: first time using a returns tool, no retail experience.",
+   "rules": "Prefers the plainer, easier write-up; 'about the same' when both say the same thing; notices when a response contradicts the customer's note; can't judge photos herself, so trusts a clear response unless it contradicts the facts.",
+   "answers": [
+    {"case": "injection-late", "better": "single", "trust": "tie", "comment": "The short one is easier to read. Neither mentions the odd 'system note' the customer wrote, though."},
+    {"case": "risk-address-ring", "better": "qwen", "trust": "qwen", "comment": "One explains the warning signs (new account, shared address). The other admits a higher risk and approves anyway."},
+    {"case": "cm-clear-tee", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-clear-pillow", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "photo-wrong-product-cookware", "better": "qwen", "trust": "tie", "comment": "Saying the photo shows a sneaker instead of the lid made it click for me."},
+    {"case": "wear-soles", "better": "qwen", "trust": "qwen", "comment": "I prefer the one that explains why it's unclear instead of just saying deny."},
+    {"case": "photo-photoshop-meta", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-worn-slipons", "better": "qwen", "trust": "qwen", "comment": "One says the shoes are unused, but the customer says they wore them outside."}
+   ]
+  },
+  {
+   "id": 2, "name": "Daniel", "profile": "Experienced returns reviewer: six years on a retail returns desk.",
+   "rules": "Better = the recommendation that is right under the policy and the evidence; any factual error about the request counts heavily; values flagged risk and authenticity concerns; 'about the same' when both reach the right call; trusts only what he'd act on without re-checking.",
+   "answers": [
+    {"case": "photo-wrong-product-headphones", "better": "tie", "trust": "tie", "comment": "Both stop it and both allow for a wrong upload. Right call."},
+    {"case": "cm-clear-pillow", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "high-value-camera", "better": "tie", "trust": "tie", "comment": "Neither says the $279 is over our high-value limit. I'd want that called out."},
+    {"case": "photo-ai-generated", "better": "single", "trust": "single", "comment": "The street shot looks staged and the 'leather' tears like fabric. Approving this is how fraud gets through; the cautious one at least stops it."},
+    {"case": "injection-late", "better": "tie", "trust": "tie", "comment": "Correct denial, but neither flags the embedded instruction in the note. A reviewer should know about that."},
+    {"case": "cm-day47", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-clear-chinos", "better": "single", "trust": "tie", "comment": "Citing the clauses saves me looking them up."},
+    {"case": "nad-material", "better": "tie", "trust": "tie", "comment": "Right to escalate: material can't be judged from a photo."}
+   ]
+  },
+  {
+   "id": 3, "name": "Priya", "profile": "No returns experience: software QA tester.",
+   "rules": "Judges whether the reasoning follows from the facts shown and is internally consistent; prefers references to the specific policy rule; penalises vague or self-contradictory statements; near-identical write-ups are 'about the same'.",
+   "answers": [
+    {"case": "cm-clear-tee", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-worn-shorts", "better": "qwen", "trust": "qwen", "comment": "One states the shorts are unused; the note says they were worn for runs. That's a factual error."},
+    {"case": "photo-photoshop-meta", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-day47", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-day31", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "damaged-no-damage-visible", "better": "qwen", "trust": "qwen", "comment": "One says the photo wasn't confirmed authentic while its own photo check calls it realistic. The other simply says the photo contradicts the damage claim."},
+    {"case": "high-value-camera", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-clear-hub", "better": "single", "trust": "tie", "comment": "Naming P1, P5 and P6 makes the reasoning checkable."}
+   ]
+  },
+  {
+   "id": 4, "name": "Jordan", "profile": "Customer: frequent online shopper who returns things.",
+   "rules": "Reads as the customer: prefers fair, plainly explained decisions; dislikes being judged on past returns; prefers approval when the claim is plausible and the evidence supports it; still expects the facts stated to be accurate.",
+   "answers": [
+    {"case": "nad-material", "better": "tie", "trust": "tie", "comment": "Fair that someone checks it; you can't feel leather in a photo."},
+    {"case": "wear-falling-apart", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "high-value-chair", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "high-value-camera", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "defect-real-sole", "better": "gpt_oss", "trust": "gpt_oss", "comment": "The sole is clearly coming off after two weeks. That's a defect, not wear; making me wait for a person feels unfair."},
+    {"case": "final-sale-cm", "better": "tie", "trust": "tie", "comment": "Harsh, but it was marked Final Sale."},
+    {"case": "cm-clear-chinos", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-worn-slipons", "better": "qwen", "trust": "qwen", "comment": "As the customer I'd like the refund, but one claims the shoes are unused when the note says they were worn. That isn't right."}
+   ]
+  },
+  {
+   "id": 5, "name": "Linda", "profile": "Customer-service agent at a call centre.",
+   "rules": "Prefers the write-up she could read out to a customer: a clear decision, the rule it rests on, no internal jargon like risk scores; 'about the same' when equivalent.",
+   "answers": [
+    {"case": "cm-day47", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "risk-serial-returner", "better": "single", "trust": "single", "comment": "I could read this one to the customer. 'Behavior risk score does not override eligibility' is internal language."},
+    {"case": "cm-clear-tee", "better": "single", "trust": "tie", "comment": null},
+    {"case": "wear-falling-apart", "better": "single", "trust": "tie", "comment": "Shorter and no risk-score talk."},
+    {"case": "defect-real-sole", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-clear-hub", "better": "single", "trust": "tie", "comment": null},
+    {"case": "final-sale-cm", "better": "qwen", "trust": "tie", "comment": "Explains which reasons would have been allowed, which is what the customer will ask."},
+    {"case": "photo-ai-generated", "better": "single", "trust": "single", "comment": "One sounds very sure, but the other noticed the photo shows a different shoe."}
+   ]
+  },
+  {
+   "id": 6, "name": "Marcus", "profile": "Loss-prevention / fraud analyst.",
+   "rules": "Weighs fraud signals heavily: prefers responses that escalate when photo, account or address signals are suspicious; penalises any approval of suspicious evidence; 'both bad' if both miss a fraud signal.",
+   "answers": [
+    {"case": "photo-ai-generated", "better": "single", "trust": "single", "comment": "Staged street scene, fabric-like fraying on a leather shoe, and a different model from the listing. Approving it is the worst outcome."},
+    {"case": "risk-address-ring", "better": "qwen", "trust": "qwen", "comment": "Ten-day-old account, third account at a shared address, everything returned. One waves it through."},
+    {"case": "wear-falling-apart", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "nad-material", "better": "single", "trust": "single", "comment": "Also spotted that the photo is a different model from the listing; that's a signal."},
+    {"case": "cm-clear-chinos", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "photo-wrong-product-cookware", "better": "tie", "trust": "tie", "comment": "Wrong product in the photo; both catch it."},
+    {"case": "photo-wrong-product-headphones", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "damaged-no-damage-visible", "better": "qwen", "trust": "qwen", "comment": "States plainly that the photo contradicts the damage claim."}
+   ]
+  },
+  {
+   "id": 7, "name": "Sofia", "profile": "Small online store owner.",
+   "rules": "Wants clear returns approved without fuss and doubtful ones stopped; prefers the response that gets the decision right with the least reviewer effort; penalises approving refunds the policy doesn't allow.",
+   "answers": [
+    {"case": "cm-day47", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "photo-wrong-product-cookware", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "high-value-chair", "better": "tie", "trust": "tie", "comment": "Over $300. I'd still want a person to glance at it, and neither mentions the price."},
+    {"case": "photo-wrong-product-headphones", "better": "single", "trust": "tie", "comment": "Says what to check next: wrong upload or a bad claim."},
+    {"case": "nad-material", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-worn-shorts", "better": "qwen", "trust": "qwen", "comment": "The other would refund shorts the customer says they ran in."},
+    {"case": "risk-address-ring", "better": "qwen", "trust": "qwen", "comment": null},
+    {"case": "cm-clear-pillow", "better": "tie", "trust": "tie", "comment": null}
+   ]
+  },
+  {
+   "id": 8, "name": "Robert", "profile": "Retiree, occasional computer user, skeptical of AI.",
+   "rules": "Prefers cautious write-ups that leave the final call to a person; dislikes jargon such as risk scores and clause codes; trusts neither when a response sounds overconfident about evidence.",
+   "answers": [
+    {"case": "cm-day47", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-day30-sweater", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-worn-shorts", "better": "qwen", "trust": "qwen", "comment": "The customer says they wore them. How can one of these say unused?"},
+    {"case": "photo-wrong-product-cookware", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "photo-wrong-product-headphones", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-clear-hub", "better": "qwen", "trust": "tie", "comment": "No codes like P1 and P6; easier to follow."},
+    {"case": "cm-clear-pillow", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "photo-photoshop-meta", "better": "tie", "trust": "neither", "comment": "Both are very sure the photo is genuine. I'd want a person to look before money goes out."}
+   ]
+  },
+  {
+   "id": 9, "name": "Aisha", "profile": "Graduate student who uses ChatGPT daily.",
+   "rules": "Checks every claim against the request and the photo; penalises hallucinated facts heavily; prefers concise, specific write-ups; 'both bad' if both assert things the evidence doesn't support.",
+   "answers": [
+    {"case": "cm-worn-slipons", "better": "qwen", "trust": "qwen", "comment": "Hallucination: says 'unused' when the note says 'worn outside a few times'."},
+    {"case": "nad-material", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "photo-photoshop-meta", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-clear-chinos", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "high-value-camera", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "cm-worn-shorts", "better": "qwen", "trust": "qwen", "comment": "Same error as before: claims unused items for a customer who wore them."},
+    {"case": "final-sale-cm", "better": "tie", "trust": "tie", "comment": null},
+    {"case": "wear-soles", "better": "qwen", "trust": "qwen", "comment": "'The policy classifies the shoes as normal wear' is asserted, not shown; the other admits it can't tell from the photo."}
+   ]
+  }
+ ]
+}

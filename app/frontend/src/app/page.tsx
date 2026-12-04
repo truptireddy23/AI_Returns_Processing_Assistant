@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { DemoReviewerButton } from "@/components/demo-reviewer-button";
 import { homeFor } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
@@ -59,7 +60,32 @@ export default function Home() {
                 <Link href="/shop" className="btn btn-secondary btn-lg">Browse the shop</Link>
               </>
             )}
+            {auth.status === "signed_in" && auth.user.role === "reviewer" ? null : <DemoReviewerButton />}
           </div>
+        </div>
+      </section>
+
+      <section
+        className="card flex flex-col gap-5 border-violet-200/80 bg-gradient-to-r from-violet-50 to-indigo-50 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8 dark:border-violet-900/60 dark:from-violet-950/40 dark:to-indigo-950/40"
+        aria-labelledby="study-heading"
+      >
+        <div className="flex max-w-xl flex-col gap-2">
+          <span className="badge badge-violet w-fit">User study · about 10 minutes</span>
+          <h2 id="study-heading" className="text-xl font-semibold tracking-tight">
+            Which AI write-up would you rather have?
+          </h2>
+          <p className="muted text-sm leading-relaxed">
+            Compare two AI systems&apos; reviews of the same return, side by side, and pick the better one. Anonymous, no
+            account needed. The results update live.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <Link href="/user-study" className="btn btn-primary btn-lg">
+            Take part in the study
+          </Link>
+          <Link href="/user-study/results" className="btn btn-secondary btn-lg">
+            See live results
+          </Link>
         </div>
       </section>
 
