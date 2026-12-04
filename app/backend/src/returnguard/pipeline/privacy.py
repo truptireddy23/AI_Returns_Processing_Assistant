@@ -53,8 +53,14 @@ def sanitize_text(text: str, identifiers: Iterable[str] = ()) -> str:
         term = unicodedata.normalize("NFKC", term).strip()
         if term:
             text = re.sub(r"(?<!\w)" + re.escape(term) + r"(?!\w)", "[identity]", text, flags=re.I)
+    return _GENDER.sub("[person]", mask_contact_details(text))
+
+
+def mask_contact_details(text: str) -> str:
+    """Emails, street addresses, phone numbers and introduced names: the part of
+    `sanitize_text` that suits free text shown to other people (e.g. user study
+    comments), where masking gendered words would garble the meaning."""
     text = _EMAIL.sub("[email]", text)
     text = _STREET.sub("[address]", text)
     text = _PHONE.sub("[phone]", text)
-    text = _INTRODUCED_NAME.sub("[name]", text)
-    return _GENDER.sub("[person]", text)
+    return _INTRODUCED_NAME.sub("[name]", text)

@@ -163,6 +163,7 @@ export function ChatThread({
       <button
         type="button"
         onClick={() => setOpen(true)}
+        data-chat-launcher=""
         className="fixed right-5 bottom-5 z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-medium text-white shadow-lg shadow-indigo-600/25 transition hover:scale-[1.03] hover:shadow-xl"
       >
         <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">

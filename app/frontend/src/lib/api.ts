@@ -158,6 +158,7 @@ export const OVERRIDE_LABELS: Record<OverrideReason, string> = {
 /** Audit-log actions in plain words (case history and the admin audit log). */
 export const ACTION_LABELS: Record<string, string> = {
   "auth.login": "Signed in",
+  "auth.demo_login": "Signed in with the one-click demo reviewer",
   "auth.logout": "Signed out",
   "auth.signup": "Created an account",
   "order.placed": "Placed an order",

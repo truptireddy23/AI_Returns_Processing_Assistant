@@ -65,7 +65,7 @@ function Detail() {
         <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
           {order.items.map((i) => (
             <li key={i.id} className="flex flex-wrap items-center gap-4 px-5 py-4" data-testid={`detail-item-${i.id}`}>
-              {i.photo_url ? <Image src={i.photo_url} alt="" width={64} height={64} unoptimized className="h-16 w-16 rounded-lg border border-zinc-100 bg-white object-contain p-1 dark:border-zinc-800" /> : null}
+              {i.photo_url ? <Image src={i.photo_url} alt="" width={64} height={64} className="h-16 w-16 rounded-lg border border-zinc-100 bg-white object-contain p-1 dark:border-zinc-800" /> : null}
               <span className="min-w-40 flex-1">
                 <span className="font-medium">{i.product_name}</span>
                 {i.is_final_sale ? <span className="badge badge-warning ml-2">Final Sale</span> : null}

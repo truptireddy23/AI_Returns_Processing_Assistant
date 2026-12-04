@@ -22,13 +22,24 @@ REPO = Path(__file__).resolve().parents[4]
 BENCH = REPO / "docs" / "study_materials" / "benchmark"
 FIG = REPO / "docs" / "figures"
 
-ORDER = ["rules", "model", "model_no_critic", "model_no_tools", "single_prompt"]
+ORDER = [
+    "rules",
+    "model",
+    "model_no_critic",
+    "model_no_tools",
+    "single_prompt",
+    "model_current",
+    "model_gpt_oss_120b",
+]
 LABEL = {
     "rules": "Rules only (baseline)",
-    "model": "AI pipeline (full)",
+    "model": "AI pipeline, original run (Qwen)",
     "model_no_critic": "AI pipeline, no critic",
     "model_no_tools": "AI pipeline, no policy tools",
     "single_prompt": "Single-prompt baseline",
+    # Model comparison, both on the code after the post-benchmark fixes (`--name`).
+    "model_current": "AI pipeline, after fixes (Qwen)",
+    "model_gpt_oss_120b": "AI pipeline, after fixes (gpt-oss-120b)",
 }
 COLOR = {
     "rules": "#64748b",
@@ -36,7 +47,11 @@ COLOR = {
     "model_no_critic": "#0891b2",
     "model_no_tools": "#d97706",
     "single_prompt": "#be185d",
+    "model_current": "#7c3aed",
+    "model_gpt_oss_120b": "#059669",
 }
+# A paired test against another variant, besides rules: same code, other model.
+PAIRED_WITH = {"model_gpt_oss_120b": "model_current"}
 ROUTES = ["auto_approved", "reviewer", "customer"]
 ROUTE_LABEL = {
     "auto_approved": "Auto-approved",
@@ -95,9 +110,37 @@ def slept(row: dict[str, Any]) -> bool:
     return bool(steps_ms > row["wall_ms"] * 1.1 + 1000)
 
 
+def own_call_steps(row: dict[str, Any]) -> list[str]:
+    """Model steps that made their own call. A single prompt records its one call on the
+    first step and mirrors the same model and tokens onto later steps; those copies did
+    not run separately, so they have no latency of their own."""
+    seen: set[tuple[Any, Any, Any]] = set()
+    own = []
+    for name in MODEL_STEPS:
+        s = row["steps"].get(name) or {}
+        if not (s.get("tokens_in") or 0) > 0:
+            continue
+        sig = (s.get("model"), s.get("tokens_in"), s.get("tokens_out"))
+        if sig not in seen:
+            own.append(name)
+        seen.add(sig)
+    return own
+
+
 def tokens(row: dict[str, Any]) -> tuple[int, int]:
-    ti = sum((s.get("tokens_in") or 0) for s in row["steps"].values())
-    to = sum((s.get("tokens_out") or 0) for s in row["steps"].values())
+    """Tokens used by a case's model calls. The single-prompt baseline makes one call
+    but records its usage on more than one step (with ~1 ms "latency" on the copies);
+    a step that repeats an earlier step's exact usage that way is not counted again."""
+    ti = to = 0
+    seen: set[tuple[int, int]] = set()
+    for s in row["steps"].values():
+        usage = (s.get("tokens_in") or 0, s.get("tokens_out") or 0)
+        if usage == (0, 0):
+            continue
+        if usage in seen and (s.get("latency_ms") or 0) <= 5:
+            continue
+        seen.add(usage)
+        ti, to = ti + usage[0], to + usage[1]
     return ti, to
 
 
@@ -164,8 +207,7 @@ def score_variant(
         name: [
             r["steps"][name]["latency_ms"] / 1000
             for r in timed
-            if (r["steps"].get(name) or {}).get("latency_ms")
-            and (r["steps"][name].get("tokens_in") or 0) > 0
+            if name in own_call_steps(r) and r["steps"][name].get("latency_ms") is not None
         ]
         for name in MODEL_STEPS
     }
@@ -245,7 +287,26 @@ def score_variant(
 # --- SVG helpers -------------------------------------------------------------------------
 
 
-def svg(width: int, height: int, body: str, title: str) -> str:
+def text_w(text: str, size: float, bold: bool = False) -> float:
+    """Rough rendered width of Helvetica text (no font metrics in the standard library)."""
+    return len(text) * size * (0.62 if bold else 0.56)
+
+
+def wrap(text: str, size: float, width: float, bold: bool = False) -> list[str]:
+    """Greedy word wrap to a pixel width."""
+    lines: list[str] = []
+    for word in text.split():
+        if lines and text_w(f"{lines[-1]} {word}", size, bold) <= width:
+            lines[-1] += f" {word}"
+        else:
+            lines.append(word)
+    return lines or [""]
+
+
+def svg(width: float, height: float, body: str, title: str) -> str:
+    # Never clip the title: widen the canvas if it needs more room than the plot.
+    width = math.ceil(max(width, 32 + text_w(title, 15, bold=True)))
+    height = math.ceil(height)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
         f'font-family="Helvetica, Arial, sans-serif" role="img" aria-label="{html.escape(title)}">'
@@ -255,35 +316,78 @@ def svg(width: int, height: int, body: str, title: str) -> str:
 
 
 def bar_chart(
-    title: str, series: list[tuple[str, float, str]], unit: str, vmax: float | None = None
+    title: str,
+    series: list[tuple[str, float, str]],
+    unit: str,
+    vmax: float | None = None,
+    ci: list[list[float] | None] | None = None,
+    note: str = "",
 ) -> str:
-    w, left, top, row = 720, 230, 44, 34
+    """Horizontal bars from 0; `ci` adds a whisker (low, high) per bar."""
+    top, row = (62 if note else 44), 34
+    left = max(230, math.ceil(24 + max((text_w(lbl, 12) for lbl, _, _ in series), default=0)))
+    w = left + 490
     vmax = vmax or max((v for _, v, _ in series), default=1) or 1
     plot = w - left - 70
-    body = ""
+    body = (
+        f'<text x="16" y="46" font-size="11" fill="#6b7280">{html.escape(note)}</text>'
+        if note
+        else ""
+    )
     for i, (label, value, color) in enumerate(series):
         y = top + i * row
         bw = plot * value / vmax
+        end = bw
         body += (
-            f'<text x="{left - 10}" y="{y + 20}" font-size="12" text-anchor="end" fill="#374151">{html.escape(label)}</text>'
+            f'<text x="{left - 10}" y="{y + 21}" font-size="12" text-anchor="end" fill="#374151">{html.escape(label)}</text>'
             f'<rect x="{left}" y="{y + 7}" width="{max(bw, 1):.1f}" height="20" rx="3" fill="{color}"/>'
-            f'<text x="{left + bw + 6:.1f}" y="{y + 21}" font-size="12" font-weight="bold" fill="#111827">{value:g}{unit}</text>'
         )
+        interval = ci[i] if ci else None
+        if interval:
+            lo, hi = (left + plot * v / vmax for v in interval)
+            end = max(bw, hi - left)
+            body += (
+                f'<line x1="{lo:.1f}" x2="{hi:.1f}" y1="{y + 17}" y2="{y + 17}" stroke="#111827" stroke-width="1.5"/>'
+                f'<line x1="{lo:.1f}" x2="{lo:.1f}" y1="{y + 11}" y2="{y + 23}" stroke="#111827" stroke-width="1.5"/>'
+                f'<line x1="{hi:.1f}" x2="{hi:.1f}" y1="{y + 11}" y2="{y + 23}" stroke="#111827" stroke-width="1.5"/>'
+            )
+        body += f'<text x="{left + end + 6:.1f}" y="{y + 21}" font-size="12" font-weight="bold" fill="#111827">{value:g}{unit}</text>'
     return svg(w, top + row * len(series) + 16, body, title)
+
+
+def legend(items: list[tuple[str, str]], x0: float, y0: float, width: float) -> tuple[str, float]:
+    """Colour keys that wrap onto new rows within `width`; returns markup and its height."""
+    body, x, y, row_h = "", x0, y0, 18
+    for name, color in items:
+        item_w = 16 + text_w(name, 11) + 18
+        if x > x0 and x + item_w > x0 + width:
+            x, y = x0, y + row_h
+        body += (
+            f'<rect x="{x:.1f}" y="{y}" width="12" height="12" rx="2" fill="{color}"/>'
+            f'<text x="{x + 16:.1f}" y="{y + 10}" font-size="11" fill="#374151">{html.escape(name)}</text>'
+        )
+        x += item_w
+    return body, y + row_h - y0
 
 
 def grouped_bars(
     title: str,
     groups: list[str],
-    series: list[tuple[str, list[float], str]],
+    series: list[tuple[str, list[float | None], str]],
     unit: str,
     vmax: float,
+    note: str = "",
 ) -> str:
-    w, left, top = 760, 60, 70
+    """Vertical bars per group. A value of None means the step did not run: no bar, "n/a"."""
+    left, slot = 60, 26
+    gw: float = max(170, len(series) * slot + 24)
+    w = left + gw * max(len(groups), 1) + 20
     plot_h, plot_w = 240, w - left - 20
     gw = plot_w / max(len(groups), 1)
     bw = min(34, (gw - 16) / max(len(series), 1))
-    body = ""
+    keys, key_h = legend([(n, c) for n, _, c in series], left, 38, plot_w)
+    top = 38 + key_h + 22
+    body = keys
     for t in range(0, 101, 25):
         y = top + plot_h - plot_h * t / 100
         body += f'<line x1="{left}" x2="{w - 20}" y1="{y:.1f}" y2="{y:.1f}" stroke="#e5e7eb"/><text x="{left - 6}" y="{y + 4:.1f}" font-size="10" text-anchor="end" fill="#6b7280">{vmax * t / 100:g}{unit}</text>'
@@ -291,29 +395,38 @@ def grouped_bars(
         gx = left + gi * gw + (gw - bw * len(series)) / 2
         for si, (_, values, color) in enumerate(series):
             v = values[gi]
-            h = plot_h * v / vmax if vmax else 0
             x = gx + si * bw
+            cx = x + (bw - 3) / 2
+            if v is None:
+                body += f'<text x="{cx:.1f}" y="{top + plot_h - 4}" font-size="9" text-anchor="middle" fill="#9ca3af">n/a</text>'
+                continue
+            h = plot_h * v / vmax if vmax else 0
             body += (
                 f'<rect x="{x:.1f}" y="{top + plot_h - h:.1f}" width="{bw - 3:.1f}" height="{h:.1f}" rx="2" fill="{color}"/>'
-                f'<text x="{x + (bw - 3) / 2:.1f}" y="{top + plot_h - h - 4:.1f}" font-size="10" text-anchor="middle" fill="#111827">{v:g}</text>'
+                f'<text x="{cx:.1f}" y="{top + plot_h - h - 4:.1f}" font-size="10" text-anchor="middle" fill="#111827">{v:g}</text>'
             )
         body += f'<text x="{left + gi * gw + gw / 2:.1f}" y="{top + plot_h + 16}" font-size="11" text-anchor="middle" fill="#374151">{html.escape(g)}</text>'
-    lx = left
-    for name, _, color in series:
-        body += f'<rect x="{lx}" y="38" width="12" height="12" rx="2" fill="{color}"/><text x="{lx + 16}" y="48" font-size="11" fill="#374151">{html.escape(name)}</text>'
-        lx += 24 + 7 * len(name)
-    return svg(w, top + plot_h + 30, body, title)
+    height = top + plot_h + 30
+    if note:
+        body += f'<text x="{left}" y="{height}" font-size="11" fill="#6b7280">{html.escape(note)}</text>'
+        height += 14
+    return svg(w, height, body, title)
 
 
 def heat_table(
     title: str, rows: list[str], cols: list[str], cells: dict[tuple[str, str], tuple[int, int]]
 ) -> str:
-    left, top, cw, rh = 210, 70, 120, 26
+    left, cw, rh, line_h = 210, 140, 26, 13
+    headers = [wrap(c, 11, cw - 12, bold=True) for c in cols]
+    top = 60 + line_h * max((len(h) for h in headers), default=1)
     w = left + cw * len(cols) + 20
-    body = "".join(
-        f'<text x="{left + i * cw + cw / 2}" y="{top - 10}" font-size="11" text-anchor="middle" font-weight="bold" fill="#374151">{html.escape(c)}</text>'
-        for i, c in enumerate(cols)
-    )
+    body = ""
+    for i, lines in enumerate(headers):
+        y0 = top - 10 - line_h * (len(lines) - 1)
+        body += "".join(
+            f'<text x="{left + i * cw + cw / 2}" y="{y0 + k * line_h}" font-size="11" text-anchor="middle" font-weight="bold" fill="#374151">{html.escape(line)}</text>'
+            for k, line in enumerate(lines)
+        )
     for ri, r in enumerate(rows):
         y = top + ri * rh
         body += f'<text x="{left - 10}" y="{y + 17}" font-size="11" text-anchor="end" fill="#374151">{html.escape(r.replace("_", " "))}</text>'
@@ -326,7 +439,7 @@ def heat_table(
                 fill = "#16a34a" if share == 1 else ("#facc15" if share >= 0.5 else "#ef4444")
                 label = f"{ok}/{n}"
             body += f'<rect x="{left + ci * cw + 2}" y="{y + 2}" width="{cw - 4}" height="{rh - 4}" rx="3" fill="{fill}" fill-opacity="0.75"/><text x="{left + ci * cw + cw / 2}" y="{y + 17}" font-size="11" text-anchor="middle" fill="#111827">{label}</text>'
-    body += '<text x="16" y="48" font-size="11" fill="#6b7280">Cells: routed as labelled / cases in category</text>'
+    body += '<text x="16" y="44" font-size="11" fill="#6b7280">Cells: routed as labelled / cases in category; "-" = no case of that category was run</text>'
     return svg(w, top + rh * len(rows) + 16, body, title)
 
 
@@ -393,16 +506,36 @@ def main() -> None:
                 "only_this_right": only_other,
                 "mcnemar_exact_p": mcnemar_exact(len(only_base), len(only_other)),
             }
+    for v, ref in PAIRED_WITH.items():
+        if v in summary and ref in summary:
+            both = set(summary[ref]["scored"]) & set(summary[v]["scored"])
+            base = set(summary[ref]["right"]) & both
+            other = set(summary[v]["right"]) & both
+            summary[v]["vs_paired"] = {
+                "with": ref,
+                "paired_cases": len(both),
+                "only_other_right": sorted(base - other),
+                "only_this_right": sorted(other - base),
+                "mcnemar_exact_p": mcnemar_exact(len(base - other), len(other - base)),
+            }
     (BENCH / "summary.json").write_text(json.dumps(out, indent=1))
 
     FIG.mkdir(parents=True, exist_ok=True)
-    names = [LABEL[v] for v in variants]
+    # Say so wherever a variant ran only a subset of the cases.
+    shown = {
+        v: LABEL[v]
+        + (f" ({summary[v]['cases']} cases)" if summary[v]["cases"] < len(cases) else "")
+        for v in variants
+    }
+    names = [shown[v] for v in variants]
     (FIG / "route_accuracy.svg").write_text(
         bar_chart(
-            "Route accuracy (share of cases routed as labelled)",
-            [(LABEL[v], summary[v]["route_accuracy"] or 0, COLOR[v]) for v in variants],
+            "Route accuracy (share of cases routed as labelled), with 95% CI",
+            [(shown[v], summary[v]["route_accuracy"] or 0, COLOR[v]) for v in variants],
             "%",
             100,
+            ci=[summary[v]["route_ci95"] for v in variants],
+            note="Whiskers: 95% Wilson score interval. Bars start at 0%.",
         )
     )
     (FIG / "safety_outcomes.svg").write_text(
@@ -411,7 +544,7 @@ def main() -> None:
             ["Unsafe auto-approvals", "Missed automations", "Automatic denials", "Pipeline errors"],
             [
                 (
-                    LABEL[v],
+                    shown[v],
                     [
                         len(summary[v]["unsafe_auto_approvals"]),
                         len(summary[v]["missed_automations"]),
@@ -423,25 +556,27 @@ def main() -> None:
                 for v in variants
             ],
             "",
-            max(
-                4,
+            4.0
+            * math.ceil(
                 max(
-                    (
+                    1,
+                    *(
                         max(
                             len(summary[v]["unsafe_auto_approvals"]),
                             len(summary[v]["missed_automations"]),
+                            summary[v]["automatic_denials"],
                             len(summary[v]["errors"]),
                         )
                         for v in variants
                     ),
-                    default=4,
-                ),
+                )
+                / 4
             ),
         )
     )
     cats = out["categories"]
     cells = {
-        (cat, LABEL[v]): (
+        (cat, shown[v]): (
             summary[v]["by_category"].get(cat, {}).get("correct", 0),
             summary[v]["by_category"].get(cat, {}).get("n", 0),
         )
@@ -453,7 +588,7 @@ def main() -> None:
     )
     for v in variants:
         (FIG / f"confusion_{v}.svg").write_text(
-            confusion_svg(f"Routes: expected vs actual — {LABEL[v]}", summary[v]["confusion"])
+            confusion_svg(f"Routes: expected vs actual — {shown[v]}", summary[v]["confusion"])
         )
     model_vs = [v for v in variants if v != "rules"]
     model_vs = [v for v in model_vs if any(summary[v]["step_latency_s"].values())]
@@ -465,8 +600,9 @@ def main() -> None:
                 steps,
                 [
                     (
-                        LABEL[v],
-                        [summary[v]["step_latency_s"].get(s, {}).get("p50") or 0 for s in steps],
+                        shown[v],
+                        # None (not 0) where the step made no call of its own: "n/a", no bar.
+                        [summary[v]["step_latency_s"].get(s, {}).get("p50") for s in steps],
                         COLOR[v],
                     )
                     for v in model_vs
@@ -481,6 +617,8 @@ def main() -> None:
                     )
                     / 20.0
                 ),
+                note="n/a: the step made no model call of its own in that variant "
+                "(the single prompt does everything in one call, shown under policy).",
             )
         )
         # Tokens per case, by category (first AI variant).
@@ -491,7 +629,7 @@ def main() -> None:
                 per_cat[r["category"]].append(sum(tokens(r)))
         (FIG / "tokens_by_category.svg").write_text(
             bar_chart(
-                f"Mean tokens per case by category — {LABEL[v0]}",
+                f"Mean tokens per case by category — {shown[v0]}",
                 [
                     (c.replace("_", " "), round(statistics.mean(v)), COLOR[v0])
                     for c, v in sorted(per_cat.items(), key=lambda kv: -statistics.mean(kv[1]))
@@ -541,6 +679,15 @@ def main() -> None:
             else "n/a"
         ),
     )
+    if any("vs_paired" in summary[v] for v in variants):
+        row(
+            "Exact McNemar p vs same code, Qwen",
+            lambda s: (
+                f"{s['vs_paired']['mcnemar_exact_p']} (n={s['vs_paired']['paired_cases']} paired)"
+                if "vs_paired" in s
+                else "n/a"
+            ),
+        )
     row(
         "Latency p50 / p95 (s), incl. free-tier throttling",
         lambda s: (
@@ -555,7 +702,7 @@ def main() -> None:
     lines += ["", "## Cases routed differently from the label", ""]
     for v in variants:
         lines.append(
-            f"- **{LABEL[v]}**: "
+            f"- **{shown[v]}**: "
             + (", ".join(f"`{c}`" for c in summary[v]["route_wrong"]) or "none")
         )
     (BENCH / "RESULTS.md").write_text("\n".join(lines) + "\n")

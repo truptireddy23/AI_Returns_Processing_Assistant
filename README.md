@@ -222,44 +222,50 @@ and the 309 backend tests.
 
 ## Checkpoint 4: Evaluation & Final Report
 
-Track B (Algorithmic Research): a 32-case benchmark of the deployed review pipeline against
-a rules-only baseline, two ablations (no critic, no policy tools) and a single-prompt
-baseline, plus a blind reviewer preference study comparing write-ups from two of those
-systems.
+Both evaluation tracks, focused on the reviewer role as suggested at Checkpoint 3:
 
-**Live application:** https://returnguard-shop.vercel.app — demo accounts are in
-[`app/seed/users.json`](app/seed/users.json).
+- **Track B (algorithmic):** a 32-case labelled benchmark of the deployed review pipeline
+  against a rules-only baseline and a single-prompt baseline, with ablations of the critic,
+  the policy tools (RAG) and the text model (Qwen 3.8 27B vs. gpt-oss-120b), plus error
+  analysis of every failure.
+- **Track A (user evaluation):** a blind side-by-side study in which eight people compared
+  the pipeline's and the single prompt's write-ups, a live three-system study page, and a
+  clearly labelled simulated study (nine personas, two LLM judges).
+
+**Live application:** https://returnguard-shop.vercel.app (demo accounts are in
+[`app/seed/users.json`](app/seed/users.json)). User study:
+[`/user-study`](https://returnguard-shop.vercel.app/user-study), live results:
+[`/user-study/results`](https://returnguard-shop.vercel.app/user-study/results).
 
 **Headline results** (full detail in the [final report](docs/FINAL_REPORT.md))
-- Route accuracy: 93.8% for the full AI pipeline vs. 90.6% for rules alone — not
-  distinguishable from chance (exact McNemar *p* = 1.0). Both produced 2 unsafe automatic
-  approvals, and neither denied a return automatically.
-- Removing the critic changed no outcome; removing the policy tools fixed one of the two
-  unsafe approvals and introduced no new one.
-- In a blind comparison, eight outside reviewers preferred the single prompt's write-up
-  where the two systems recommended different actions (25 to 7 helpful, 27 to 5 trusted).
-  All eight found it more helpful on both of the pipeline's unsafe approvals.
-- Two of the report's documented safety gaps were fixed after the benchmark ran: the
-  `nad-material` photo-claim gap and the critic's missing risk-score input (not
-  `photo-ai-generated`, which is still open). See §5.2 and §7 of the final report.
+- **Accuracy is a statistical tie.** The AI pipeline routed 30 of 32 cases correctly
+  (93.8%), rules alone 29 (90.6%); exact McNemar *p* = 1.0. Both made 2 unsafe automatic
+  approvals, and no run ever denied a return automatically.
+- **Ablations:** removing the critic changed no outcome; removing the policy tools fixed one
+  unsafe approval and added none.
+- **The fixes, measured:** after two fixes from the error analysis, the pipeline on Qwen
+  routed 31 of 32 with 1 unsafe approval (`photo-ai-generated`, still open).
+- **Model choice:** the same code with gpt-oss-120b on the text steps routed 29 of 32 with 3
+  unsafe approvals; it twice called worn items "unused". Every configuration accepted the
+  AI-generated damage photo.
+- **Reviewers:** where the two systems recommended different actions, eight people found the
+  single prompt's write-up more helpful (25 to 7) and trusted it more (27 to 5). All eight
+  found it more helpful on both of the pipeline's unsafe approvals.
+- **Simulated study (not people):** two LLM judges preferred the Qwen pipeline's write-ups
+  to the gpt-oss pipeline's 38 to 13, and the single prompt's to the Qwen pipeline's 14 to 5.
 
 **Where to find it**
 
 | Deliverable | File |
 |---|---|
 | Final report (3,500–4,500 words) | [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) |
-| Benchmark runner, results and figures | [`docs/study_materials/benchmark/`](docs/study_materials/benchmark/), [`docs/figures/`](docs/figures/) |
-| Prompts used in the benchmark | [`app/prompts/`](app/prompts/) — summarized in Appendix A of the final report |
+| Benchmark dataset, runner, results and figures | [`docs/study_materials/benchmark/`](docs/study_materials/benchmark/), [`docs/figures/`](docs/figures/) |
+| Prompts used in the benchmark | [`app/prompts/`](app/prompts/), summarized in Appendix A of the final report |
 | Slides | [`docs/ReturnGuard_Checkpoint4_Slides.pdf`](docs/ReturnGuard_Checkpoint4_Slides.pdf) ([editable `.pptx`](docs/ReturnGuard_Checkpoint4_Slides.pptx)) |
-| Reproduce the benchmark | [`app/INSTALL.md` § Reproduce the benchmark](app/INSTALL.md#reproduce-the-benchmark) — `make benchmark-report` regenerates every number and figure |
-| Second labelling and agreement | [`docs/study_materials/benchmark/second_rater/`](docs/study_materials/benchmark/second_rater/) — 28/32 routes agree (κ = 0.76); Appendix B of the final report |
-| Reviewer study | [`docs/study_materials/reviewer_study/`](docs/study_materials/reviewer_study/) — questionnaire in Appendix B |
-
-### Reviewer preference study
-
-- **Reviewer study page:** https://claude.ai/artifact/Kki5VgrqtQQMtjyib8tgzE (blind, side-by-side comparison of the pipeline's and a single prompt's write-ups on 8 benchmark cases; sign-in required)
-- **Result:** eight reviewers preferred the single prompt's write-up where the two versions recommend different actions (25 to 7 helpful, 27 to 5 trusted). All eight found it more helpful on both of the pipeline's unsafe approvals. See §5.5 of the [final report](docs/FINAL_REPORT.md).
-- Materials, answers, analysis script and a simulated pilot: [`docs/study_materials/reviewer_study/`](docs/study_materials/reviewer_study/)
+| Reproduce the benchmark | [`app/INSTALL.md` § Reproduce the benchmark](app/INSTALL.md#reproduce-the-benchmark); `make benchmark-report` regenerates every number and figure |
+| Second labelling and agreement | [`docs/study_materials/benchmark/second_rater/`](docs/study_materials/benchmark/second_rater/): 28/32 routes agree (κ = 0.76); Appendix B of the final report |
+| Reviewer study (8 people) | [`docs/study_materials/reviewer_study/`](docs/study_materials/reviewer_study/): materials, answers, analysis script; questionnaire in Appendix B |
+| Live three-system study and simulated judges | [`app/user_study/`](app/user_study/): protocol, item builder, simulated personas and LLM-judge runs |
 
 ## Milestones Roadmap
 
@@ -268,7 +274,7 @@ systems.
 | **Checkpoint 1** | Project kickoff | Problem definition, literature review (8+ papers), formal proposal, GitHub repo structure, slide deck |
 | **Checkpoint 2** | Prompt-based validation | Prompting study across 4 AI tools (24 runs), speed-dating interviews, gap analysis, complementarity theory lens (Gonzalez et al., 2026), prioritised features, design spec v1, clickthrough prototype |
 | **Checkpoint 3** | Working implementation & live demo | Shop, returns, model-backed pipeline (data check → policy RAG with tools → image → behavior → recommendation → critic → governance gate), reviewer and admin UI, observability, safety docs, tests |
-| **Checkpoint 4** (this deliverable) | Evaluation & final delivery | Track B algorithmic benchmark (rules vs. full pipeline vs. ablations vs. single-prompt baseline), blind reviewer preference study, final report, live deployment |
+| **Checkpoint 4** (this deliverable) | Evaluation & final delivery | Track B benchmark (rules vs. pipeline vs. single prompt; critic, RAG and model ablations), Track A reviewer and live user studies, final report, live deployment |
 
 ---
 
@@ -301,6 +307,7 @@ systems.
 │   ├── /prompts/              # Versioned prompts, output schemas, model settings
 │   ├── /seed/                 # Synthetic demo data: products, policy, customers, demo orders,
 │   │                          #   and the script that draws the product images
+│   ├── /user_study/           # Checkpoint 4 — live three-system study, simulated personas and judges
 │   ├── docker-compose.yml     # db (Postgres + pgvector), api, worker, web
 │   ├── Makefile               # One command per operation (`make help`)
 │   ├── INSTALL.md             # Local setup
@@ -314,11 +321,12 @@ systems.
 │   ├── forum-post.md          # Forum submission draft
 │   ├── /evaluation/           # Verification record and behavior-risk audit
 │   ├── FINAL_REPORT.md        # Checkpoint 4 — final report
+│   ├── /figures/              # Checkpoint 4 — benchmark charts (SVG, with PNG copies)
 │   ├── ReturnGuard_Checkpoint4_Slides.pdf  # Checkpoint 4 presentation (editable .pptx alongside it)
 │   └── /study_materials/      # Checkpoint 4 — benchmark and reviewer-study materials
 ├── neon.ts                    # Neon services: Postgres + `return-photos` and `product-photos` buckets
 ├── /Photos/                   # (git-ignored) catalog photos to upload with `make product-photos`
-├── /tests/                    # Backend unit + integration tests (pytest, 309 tests)
+├── /tests/                    # Backend unit + integration tests (pytest, 356 tests)
 ├── .github/workflows/ci.yml   # Lint, type check, tests, builds on every push and PR
 └── (GitHub Projects & Issues) # Task assignment & milestone tracking
 ```

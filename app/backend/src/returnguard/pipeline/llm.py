@@ -14,13 +14,16 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import json
 import re
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Protocol, cast
+
+import structlog
 
 from returnguard.models import EMBEDDING_DIMENSIONS
 from returnguard.pipeline.privacy import sanitize_text
@@ -34,6 +37,12 @@ if TYPE_CHECKING:
 # and some providers wrap JSON in a ```json fence even in JSON mode.
 _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
 _JSON_FENCE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
+
+log = structlog.get_logger(__name__)
+
+# Which key each set of chat keys is on (see OpenAIClient._create_chat), by a hash
+# of the keys, so it is shared by every client in this process.
+_ACTIVE_CHAT_KEY: dict[str, int] = {}
 
 
 def _image_media_type(data: bytes) -> str:
@@ -109,10 +118,13 @@ class OpenAIClient:
         self,
         *,
         chat_api_key: str = "",
+        chat_fallback_api_keys: Sequence[str] = (),
         chat_base_url: str = "",
         chat_model: str = "",
         chat_temperature: float = 0.0,
         chat_extra_body: dict[str, Any] | None = None,
+        vision_model: str = "",
+        vision_extra_body: dict[str, Any] | None = None,
         chat_max_retries: int = 2,
         chat_timeout_seconds: float = 60.0,
         embedding_api_key: str = "",
@@ -128,18 +140,25 @@ class OpenAIClient:
         # Protocols, in tests) must not require the `openai` package to be installed.
         from openai import AsyncOpenAI
 
-        self._chat_client = (
+        # The primary key, then any fallbacks, without duplicates. Fallbacks alone
+        # don't configure chat: CHAT_API_KEY is what turns the model steps on.
+        keys = list(dict.fromkeys([chat_api_key, *chat_fallback_api_keys])) if chat_api_key else []
+        self._chat_clients = [
             AsyncOpenAI(
-                api_key=chat_api_key,
+                api_key=key,
                 base_url=chat_base_url or None,
                 max_retries=chat_max_retries,
                 # Per attempt: bounds the connection and each read, so a provider that
                 # stops sending mid-stream raises instead of holding the job open.
                 timeout=chat_timeout_seconds,
             )
-            if chat_api_key
-            else None
-        )
+            for key in keys
+        ]
+        # Clients built from the same keys share which one is in use, so a key found
+        # exhausted isn't retried by every later review in this process.
+        self._key_ring = hashlib.sha256("\n".join([chat_base_url, *keys]).encode()).hexdigest()
+        self._key_index = _ACTIVE_CHAT_KEY.get(self._key_ring, 0) % max(1, len(keys))
+        self._chat_client = self._chat_clients[self._key_index] if keys else None
         self._embedding_client = (
             AsyncOpenAI(api_key=embedding_api_key, base_url=embedding_base_url or None)
             if embedding_api_key
@@ -153,6 +172,11 @@ class OpenAIClient:
         self._chat_model = chat_model
         self._chat_temperature = chat_temperature
         self._chat_extra_body = chat_extra_body or {}
+        # Calls with photos use these; by default the same as chat.
+        self._vision_model = vision_model or chat_model
+        self._vision_extra_body = (
+            self._chat_extra_body if vision_extra_body is None else vision_extra_body
+        )
         self._embedding_model = embedding_model
         self._embedding_dimensions = embedding_dimensions
 
@@ -164,10 +188,13 @@ class OpenAIClient:
     def from_settings(cls, settings: Settings) -> OpenAIClient:
         return cls(
             chat_api_key=settings.chat_api_key.get_secret_value(),
+            chat_fallback_api_keys=[k.get_secret_value() for k in settings.chat_api_key_fallbacks],
             chat_base_url=settings.chat_base_url,
             chat_model=settings.chat_model,
             chat_temperature=settings.chat_temperature,
             chat_extra_body=settings.chat_extra_body,
+            vision_model=settings.vision_model,
+            vision_extra_body=settings.vision_extra_body,
             chat_max_retries=settings.chat_max_retries,
             chat_timeout_seconds=settings.chat_timeout_seconds,
             embedding_api_key=settings.embedding_api_key.get_secret_value(),
@@ -178,6 +205,45 @@ class OpenAIClient:
             output_usd_per_million=settings.chat_output_usd_per_million,
             stream_enabled=settings.chat_stream_enabled,
             tools_enabled=settings.chat_tools_enabled,
+        )
+
+    async def _create_chat(self, **request: Any) -> Any:
+        """`chat.completions.create` on the key in use.
+
+        While other keys are left to try, a 429 on this key (a per-minute or a daily
+        cap) hands over to the next key at once instead of waiting it out, and later
+        calls stay on that one: with keys in separate provider organizations that
+        multiplies the throughput. The last untried key waits out 429s as before
+        (CHAT_MAX_RETRIES, honoring Retry-After); if it is still limited the error
+        propagates and the review fails closed. Other errors (5xx, connection) get
+        the usual retries on the same key."""
+        from openai import RateLimitError
+
+        tries = max(1, len(self._chat_clients))
+        for attempt in range(tries):
+            client = cast("Any", self._chat_client)
+            if attempt == tries - 1:
+                return await client.chat.completions.create(**request)
+            try:
+                return await client.with_options(max_retries=0).chat.completions.create(**request)
+            except RateLimitError:
+                self._use_next_key()
+            except Exception:
+                # Not a rate limit: retry on this key with the SDK's normal retries.
+                return await client.chat.completions.create(**request)
+        raise AssertionError("unreachable")
+
+    def _use_next_key(self) -> None:
+        previous = self._key_index
+        self._key_index = (previous + 1) % len(self._chat_clients)
+        self._chat_client = self._chat_clients[self._key_index]
+        _ACTIVE_CHAT_KEY[self._key_ring] = self._key_index
+        # Positions, never keys: 1 is CHAT_API_KEY, 2 the first fallback, and so on.
+        log.info(
+            "chat_key_rate_limited",
+            from_key=previous + 1,
+            to_key=self._key_index + 1,
+            keys=len(self._chat_clients),
         )
 
     def estimate_cost(self, tokens_in: int, tokens_out: int) -> Decimal | None:
@@ -242,23 +308,24 @@ class OpenAIClient:
             ],
         )
         limit: dict[str, Any] = {"max_completion_tokens": max_tokens} if max_tokens else {}
+        # A call with photos goes to the vision model (VISION_MODEL, else CHAT_MODEL).
+        model = self._vision_model if images else self._chat_model
+        extra_body = self._vision_extra_body if images else self._chat_extra_body
         request = dict(
-            model=self._chat_model,
+            model=model,
             temperature=self._chat_temperature,
             response_format={"type": "json_object"},
             messages=_messages if _messages is not None else messages,
             **limit,
-            extra_body=self._chat_extra_body or None,
+            extra_body=extra_body or None,
         )
-        sdk = cast("Any", self._chat_client)
         chunks = 0
         if self.stream_enabled:
-            stream = await sdk.chat.completions.create(
+            stream = await self._create_chat(
                 **request, stream=True, stream_options={"include_usage": True}
             )
             parts: list[str] = []
             usage = None
-            model = self._chat_model
             try:
                 # The SDK's timeout bounds each read, not the whole reply: a provider
                 # trickling tokens could still hold a review open. This caps the reply.
@@ -279,7 +346,7 @@ class OpenAIClient:
                 await stream.close()
             content = "".join(parts)
         else:
-            resp = await sdk.chat.completions.create(**request)
+            resp = await self._create_chat(**request)
             content = resp.choices[0].message.content or ""
             usage = resp.usage
             model = resp.model
@@ -350,14 +417,13 @@ class OpenAIClient:
         usage_complete = True
         events: list[dict[str, Any]] = []
         seen: set[str] = set()
-        sdk = cast("Any", self._chat_client)
         # Force each missing tool, accepting both together if the provider returns them.
         for _ in range(2):
             if seen == expected:
                 break
             name = next(n for n in ("search_policy", "check_return_window") if n not in seen)
             messages.append({"role": "user", "content": f"Call {name} now with {{}}."})
-            resp = await sdk.chat.completions.create(
+            resp = await self._create_chat(
                 model=self._chat_model,
                 temperature=self._chat_temperature,
                 messages=messages,

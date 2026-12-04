@@ -100,7 +100,7 @@ function Cart() {
               return (
                 <li key={id} className="flex items-center gap-4 p-4">
                   {photo ? (
-                    <Image src={photo} alt="" width={64} height={64} unoptimized className="h-16 w-16 shrink-0 rounded-lg border border-zinc-100 bg-white object-contain p-1 dark:border-zinc-800" />
+                    <Image src={photo} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-lg border border-zinc-100 bg-white object-contain p-1 dark:border-zinc-800" />
                   ) : null}
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{p.name}</p>

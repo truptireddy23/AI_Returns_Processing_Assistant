@@ -116,7 +116,7 @@ function Form() {
 
       <div className="card card-pad flex items-center gap-4">
         {item.photo_url ? (
-          <Image src={item.photo_url} alt="" width={64} height={64} unoptimized className="h-16 w-16 rounded-lg border border-zinc-100 bg-white object-contain p-1 dark:border-zinc-800" />
+          <Image src={item.photo_url} alt="" width={64} height={64} className="h-16 w-16 rounded-lg border border-zinc-100 bg-white object-contain p-1 dark:border-zinc-800" />
         ) : null}
         <span className="flex-1 font-medium">{item.product_name}</span>
         <span className="font-semibold tabular-nums">{formatMoney(item.unit_price_cents * item.quantity)}</span>

@@ -7,7 +7,7 @@ chat and embedding providers, the old OPENAI_* names, and reasoning-model replie
 
 import uuid
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from pydantic import SecretStr
@@ -361,3 +361,161 @@ async def test_a_stalled_stream_times_out_and_is_closed() -> None:
     with pytest.raises(TimeoutError):
         await asyncio.wait_for(client.complete_json(system="s", user="u"), timeout=5)
     assert stream.closed
+
+
+# --- Fallback chat keys ---------------------------------------------------------------
+
+
+def test_numbered_chat_keys_are_collected_in_order(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Any
+) -> None:
+    """From .env and the process environment (Docker, Vercel); the environment wins
+    and a blank value removes a key."""
+    env_file = tmp_path / ".env"
+    env_file.write_text("CHAT_API_KEY=k1\nCHAT_API_KEY_3=k3-file\nCHAT_API_KEY_10=k10\n")
+    monkeypatch.setenv("CHAT_API_KEY_2", "k2")
+    monkeypatch.setenv("CHAT_API_KEY_3", "k3-env")
+    monkeypatch.setenv("CHAT_API_KEY_4", "")
+    s = Settings(_env_file=env_file)
+    assert [k.get_secret_value() for k in s.chat_api_key_fallbacks] == ["k2", "k3-env", "k10"]
+
+
+def test_no_numbered_keys_means_no_fallbacks() -> None:
+    assert settings(chat_api_key=SecretStr("k1")).chat_api_key_fallbacks == []
+
+
+def test_fallbacks_alone_do_not_turn_the_model_on() -> None:
+    s = settings(chat_api_key=SecretStr(""), chat_api_key_fallbacks=[SecretStr("k2")])
+    assert model_client(s) is None
+
+
+def _rate_limited() -> Exception:
+    import httpx
+    from openai import RateLimitError
+
+    request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
+    return RateLimitError(
+        "Rate limit reached: tokens per day",
+        # The SDK may vendor its own httpx; a plain response is all it needs here.
+        response=cast(Any, httpx.Response(429, request=request)),
+        body=None,
+    )
+
+
+def _keyed_client(keys: list[str], fail: set[str], error: Exception | None = None) -> Any:
+    """An OpenAIClient whose per-key SDK clients record calls and raise for keys in `fail`.
+    A call made without the SDK's retries (`with_options(max_retries=0)`) is recorded as
+    "<key>:fast"; one with them as "<key>"."""
+    from types import SimpleNamespace
+
+    calls: list[str] = []
+
+    def fake(key: str, retries: bool = True) -> Any:
+        async def create(**kwargs: Any) -> Any:
+            calls.append(key if retries else f"{key}:fast")
+            if key in fail:
+                raise error or _rate_limited()
+            message = SimpleNamespace(content='{"veto": false}', tool_calls=None)
+            return SimpleNamespace(
+                model="m",
+                choices=[SimpleNamespace(message=message)],
+                usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1),
+            )
+
+        return SimpleNamespace(
+            chat=SimpleNamespace(completions=SimpleNamespace(create=create)),
+            with_options=lambda max_retries: fake(key, retries=max_retries > 0),
+        )
+
+    client = OpenAIClient(chat_api_key=keys[0], chat_fallback_api_keys=keys[1:])
+    client._chat_clients = [fake(k) for k in keys]
+    client._chat_client = client._chat_clients[client._key_index]
+    return client, calls
+
+
+async def test_a_rate_limited_key_hands_over_at_once_and_stays_there() -> None:
+    """With other keys left, a 429 isn't waited out (no SDK retries): the next key
+    is tried straight away."""
+    keys = [f"rot-{uuid.uuid4()}" for _ in range(3)]
+    client, calls = _keyed_client(keys, fail={keys[0]})
+
+    raw, _ = await client.complete_json(system="s", user="u")
+    await client.complete_json(system="s", user="u")
+
+    assert raw == {"veto": False}
+    assert calls == [f"{keys[0]}:fast", f"{keys[1]}:fast", f"{keys[1]}:fast"]
+    # A new client with the same keys (the next review) starts on the working key.
+    later, later_calls = _keyed_client(keys, fail={keys[0]})
+    await later.complete_json(system="s", user="u")
+    assert later_calls == [f"{keys[1]}:fast"]
+
+
+async def test_every_key_rate_limited_fails_closed_after_one_try_each() -> None:
+    """The last untried key gets the SDK's retries (waiting out Retry-After)."""
+    from openai import RateLimitError
+
+    keys = [f"all-{uuid.uuid4()}" for _ in range(3)]
+    client, calls = _keyed_client(keys, fail=set(keys))
+
+    with pytest.raises(RateLimitError):
+        await client.complete_json(system="s", user="u")
+    assert calls == [f"{keys[0]}:fast", f"{keys[1]}:fast", keys[2]]
+
+
+async def test_other_errors_do_not_switch_keys() -> None:
+    """A 5xx or connection error gets the usual retries on the same key."""
+    keys = [f"err-{uuid.uuid4()}" for _ in range(2)]
+    client, calls = _keyed_client(keys, fail={keys[0]}, error=RuntimeError("provider down"))
+
+    with pytest.raises(RuntimeError, match="provider down"):
+        await client.complete_json(system="s", user="u")
+    assert calls == [f"{keys[0]}:fast", keys[0]]
+
+
+async def test_policy_tool_rounds_also_hand_over() -> None:
+    """policy_with_tools calls the SDK directly for its tool rounds, so it must use
+    the same rotation as complete_json."""
+    keys = [f"tools-{uuid.uuid4()}" for _ in range(2)]
+    client, calls = _keyed_client(keys, fail={keys[0]})
+    with pytest.raises(ValueError, match="Missing or excessive policy tool calls"):
+        await client.policy_with_tools(
+            system="s",
+            user="u",
+            tools={"search_policy": _no_tool, "check_return_window": _no_tool},
+            max_tokens=100,
+        )
+    assert calls == [f"{keys[0]}:fast", keys[1]]
+
+
+async def _no_tool() -> dict[str, Any]:
+    return {}
+
+
+async def test_calls_with_photos_use_the_vision_model() -> None:
+    """A text model without vision (gpt-oss) can run the text steps while photos stay
+    on a vision model, each with its own provider fields."""
+    from types import SimpleNamespace
+
+    client = OpenAIClient(
+        chat_api_key="gsk-test",
+        chat_model="openai/gpt-oss-120b",
+        chat_extra_body={"reasoning_effort": "low"},
+        vision_model="qwen/qwen3.8-27b",
+        vision_extra_body={"reasoning_effort": "none"},
+    )
+    completions = _RecordingCompletions('{"veto": false}')
+    client._chat_client = SimpleNamespace(chat=SimpleNamespace(completions=completions))  # type: ignore[assignment]
+
+    await client.complete_json(system="s", user="u", images=[b"\xff\xd8jpeg"])
+    assert completions.kwargs["model"] == "qwen/qwen3.8-27b"
+    assert completions.kwargs["extra_body"] == {"reasoning_effort": "none"}
+
+    await client.complete_json(system="s", user="u")
+    assert completions.kwargs["model"] == "openai/gpt-oss-120b"
+    assert completions.kwargs["extra_body"] == {"reasoning_effort": "low"}
+
+
+def test_the_vision_model_defaults_to_the_chat_model() -> None:
+    client = model_client(settings(chat_api_key=SecretStr("gsk-test"), chat_model="m"))
+    assert client is not None
+    assert client._vision_model == "m"

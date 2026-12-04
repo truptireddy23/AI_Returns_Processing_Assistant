@@ -224,6 +224,15 @@ make benchmark-report
 ```
 
 - **Variants:** `rules`, `model` (as deployed), `model_no_critic` and `model_no_tools`.
+- **Model comparison** (§5.3 of the report): `--name` writes to a new results file, so the
+  after-fixes runs sit beside the originals. Photos stay on Qwen, since gpt-oss has no vision.
+
+  ```bash
+  make benchmark VARIANT=model ARGS="--name model_current"
+  CHAT_MODEL=openai/gpt-oss-120b CHAT_EXTRA_BODY='{"reasoning_effort": "low"}' \
+  VISION_MODEL=qwen/qwen3.8-27b VISION_EXTRA_BODY='{"reasoning_effort": "none"}' \
+    make benchmark VARIANT=model ARGS="--name model_gpt_oss_120b"
+  ```
   Add `ARGS="--repeats 3"` for repeated runs or `ARGS="--only <case-key> ..."` for a few cases.
 - **Resumable:** each result is appended to `results/<variant>.jsonl` and finished rows are
   skipped. Groq's free tier allows about 28 AI cases a day; a quota error stops the run

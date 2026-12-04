@@ -64,6 +64,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/demo-reviewer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Demo Reviewer State
+         * @description Whether the one-click demo reviewer sign-in is available.
+         */
+        get: operations["demo_reviewer_state_api_auth_demo_reviewer_get"];
+        put?: never;
+        /**
+         * Demo Reviewer Login
+         * @description Sign in as the demo reviewer without a password. Off unless DEMO_REVIEWER_EMAIL is set.
+         */
+        post: operations["demo_reviewer_login_api_auth_demo_reviewer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -518,6 +542,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/user-study/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Results
+         * @description Aggregate results, public and live. Small by design (one row per answer), so
+         *     they're computed per request.
+         */
+        get: operations["results_api_user_study_results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/user-study/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Vote
+         * @description Record one comparison. Sending the same participant and case again replaces
+         *     the earlier answer, so a retried request never counts twice.
+         */
+        post: operations["submit_vote_api_user_study_votes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -709,6 +775,23 @@ export interface components {
             /** Timeline */
             timeline: components["schemas"]["TimelineEntry"][];
         };
+        /** CaseStats */
+        CaseStats: {
+            /** Appearances */
+            appearances: {
+                [key: string]: number;
+            };
+            /** Both Bad */
+            both_bad: number;
+            /** Case Id */
+            case_id: string;
+            /** Comparisons */
+            comparisons: number;
+            /** Wins */
+            wins: {
+                [key: string]: number;
+            };
+        };
         /** CheckOut */
         CheckOut: {
             /**
@@ -746,6 +829,20 @@ export interface components {
             clause_id: string;
             /** Title */
             title: string;
+        };
+        /** CommentOut */
+        CommentOut: {
+            /** Case Id */
+            case_id: string;
+            /** Comment */
+            comment: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Verdict */
+            verdict: string;
         };
         /** CountByKey */
         CountByKey: {
@@ -789,6 +886,13 @@ export interface components {
             override_reason?: components["schemas"]["OverrideReason"] | null;
             /** Policy Clauses */
             policy_clauses?: string[];
+        };
+        /** DemoReviewerState */
+        DemoReviewerState: {
+            /** Display Name */
+            display_name?: string | null;
+            /** Enabled */
+            enabled: boolean;
         };
         /**
          * EscalationReason
@@ -979,6 +1083,36 @@ export interface components {
          * @enum {string}
          */
         OverrideReason: "looks_like_defect" | "looks_like_wear" | "photo_unclear" | "photo_not_genuine" | "policy_misapplied" | "history_explains" | "other";
+        /**
+         * PairStats
+         * @description Head to head: `x` and `y` in a fixed order (StudySystem order).
+         */
+        PairStats: {
+            /** Better P */
+            better_p: number | null;
+            /** Both Bad */
+            both_bad: number;
+            /** Comparisons */
+            comparisons: number;
+            /** Neither Trusted */
+            neither_trusted: number;
+            /** Ties */
+            ties: number;
+            /** Trust P */
+            trust_p: number | null;
+            /** Trust Ties */
+            trust_ties: number;
+            x: components["schemas"]["StudySystem"];
+            /** X Better */
+            x_better: number;
+            /** X Trusted */
+            x_trusted: number;
+            y: components["schemas"]["StudySystem"];
+            /** Y Better */
+            y_better: number;
+            /** Y Trusted */
+            y_trusted: number;
+        };
         /** PhotoEvidence */
         PhotoEvidence: {
             /** Camera */
@@ -1089,6 +1223,23 @@ export interface components {
             key: string;
             /** Total */
             total: number;
+        };
+        /** ResultsOut */
+        ResultsOut: {
+            /** Cases */
+            cases: components["schemas"]["CaseStats"][];
+            /** Comments */
+            comments: components["schemas"]["CommentOut"][];
+            /** Median Seconds Per Comparison */
+            median_seconds_per_comparison: number | null;
+            /** Pairs */
+            pairs: components["schemas"]["PairStats"][];
+            /** Participants */
+            participants: number;
+            /** Systems */
+            systems: components["schemas"]["SystemStats"][];
+            /** Votes */
+            votes: number;
         };
         /** ReturnOut */
         ReturnOut: {
@@ -1224,6 +1375,49 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * StudyChoice
+         * @enum {string}
+         */
+        StudyChoice: "a" | "b" | "tie" | "both_bad";
+        /**
+         * StudySystem
+         * @description The systems compared in the user study (app/user_study). Participants see
+         *     only "Response A" and "Response B"; these names are for the results page.
+         * @enum {string}
+         */
+        StudySystem: "qwen" | "gpt_oss" | "single";
+        /**
+         * StudyTrust
+         * @enum {string}
+         */
+        StudyTrust: "a" | "b" | "tie" | "neither";
+        /** SystemStats */
+        SystemStats: {
+            /** Both Bad */
+            both_bad: number;
+            /** Comparisons */
+            comparisons: number;
+            /** Distrusted */
+            distrusted: number;
+            /** Label */
+            label: string;
+            /** Losses */
+            losses: number;
+            system: components["schemas"]["StudySystem"];
+            /** Ties */
+            ties: number;
+            /** Trust Rate */
+            trust_rate: number | null;
+            /** Trusted */
+            trusted: number;
+            /** Win Rate */
+            win_rate: number | null;
+            /** Win Rate Ci95 */
+            win_rate_ci95: number[] | null;
+            /** Wins */
+            wins: number;
+        };
         /** TestCard */
         TestCard: {
             /**
@@ -1281,6 +1475,24 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VoteIn */
+        VoteIn: {
+            better: components["schemas"]["StudyChoice"];
+            /** Case Id */
+            case_id: string;
+            /** Comment */
+            comment?: string | null;
+            /** Elapsed Ms */
+            elapsed_ms?: number | null;
+            /**
+             * Participant Id
+             * Format: uuid
+             */
+            participant_id: string;
+            system_a: components["schemas"]["StudySystem"];
+            system_b: components["schemas"]["StudySystem"];
+            trust: components["schemas"]["StudyTrust"];
         };
     };
     responses: never;
@@ -1406,6 +1618,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    demo_reviewer_state_api_auth_demo_reviewer_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoReviewerState"];
+                };
+            };
+        };
+    };
+    demo_reviewer_login_api_auth_demo_reviewer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthState"];
                 };
             };
         };
@@ -2265,6 +2517,57 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["QueueItem"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    results_api_user_study_results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultsOut"];
+                };
+            };
+        };
+    };
+    submit_vote_api_user_study_votes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

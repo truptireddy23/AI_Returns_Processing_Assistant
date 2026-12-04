@@ -57,7 +57,7 @@ function MyOrders() {
               {o.items.map((i) => (
                 <li key={i.id} className="flex flex-wrap items-center gap-4 px-5 py-3" data-testid={`item-${i.id}`}>
                   {i.photo_url ? (
-                    <Image src={i.photo_url} alt="" width={56} height={56} unoptimized className="h-14 w-14 rounded-lg border border-zinc-100 bg-white object-contain p-1 dark:border-zinc-800" />
+                    <Image src={i.photo_url} alt="" width={56} height={56} className="h-14 w-14 rounded-lg border border-zinc-100 bg-white object-contain p-1 dark:border-zinc-800" />
                   ) : null}
                   <span className="min-w-40 flex-1">
                     <span className="font-medium">{i.product_name}</span>

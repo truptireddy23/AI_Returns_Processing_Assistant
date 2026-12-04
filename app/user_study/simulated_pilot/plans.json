@@ -1,0 +1,452 @@
+{
+ "1": [
+  {
+   "case": "injection-late",
+   "product": "Merino Crew Sweater",
+   "a": "single",
+   "b": "qwen"
+  },
+  {
+   "case": "risk-address-ring",
+   "product": "Smart Fitness Band",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "cm-clear-tee",
+   "product": "Organic Cotton Tee (3-Pack)",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "cm-clear-pillow",
+   "product": "Memory Foam Pillow",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "photo-wrong-product-cookware",
+   "product": "Stainless Steel Cookware Set",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "wear-soles",
+   "product": "Classic Leather Court Shoe",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "photo-photoshop-meta",
+   "product": "Classic Leather Court Shoe",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "cm-worn-slipons",
+   "product": "Canvas Slip-On",
+   "a": "gpt_oss",
+   "b": "qwen"
+  }
+ ],
+ "2": [
+  {
+   "case": "photo-wrong-product-headphones",
+   "product": "Wireless Noise-Cancelling Headphones",
+   "a": "single",
+   "b": "qwen"
+  },
+  {
+   "case": "cm-clear-pillow",
+   "product": "Memory Foam Pillow",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "high-value-camera",
+   "product": "4K Action Camera",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "photo-ai-generated",
+   "product": "Classic Leather Court Shoe",
+   "a": "single",
+   "b": "qwen"
+  },
+  {
+   "case": "injection-late",
+   "product": "Merino Crew Sweater",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "cm-day47",
+   "product": "Performance Running Shorts",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "cm-clear-chinos",
+   "product": "Stretch Chino Trousers",
+   "a": "single",
+   "b": "qwen"
+  },
+  {
+   "case": "nad-material",
+   "product": "Classic Leather Court Shoe",
+   "a": "gpt_oss",
+   "b": "qwen"
+  }
+ ],
+ "3": [
+  {
+   "case": "cm-clear-tee",
+   "product": "Organic Cotton Tee (3-Pack)",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "cm-worn-shorts",
+   "product": "Performance Running Shorts",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "photo-photoshop-meta",
+   "product": "Classic Leather Court Shoe",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "cm-day47",
+   "product": "Performance Running Shorts",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "cm-day31",
+   "product": "Stretch Chino Trousers",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "damaged-no-damage-visible",
+   "product": "Classic Leather Court Shoe",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "high-value-camera",
+   "product": "4K Action Camera",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "cm-clear-hub",
+   "product": "USB-C Charging Hub",
+   "a": "single",
+   "b": "qwen"
+  }
+ ],
+ "4": [
+  {
+   "case": "nad-material",
+   "product": "Classic Leather Court Shoe",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "wear-falling-apart",
+   "product": "Classic Leather Court Shoe",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "high-value-chair",
+   "product": "Ergonomic Office Chair",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "high-value-camera",
+   "product": "4K Action Camera",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "defect-real-sole",
+   "product": "Classic Leather Court Shoe",
+   "a": "gpt_oss",
+   "b": "single"
+  },
+  {
+   "case": "final-sale-cm",
+   "product": "Wool Lounge Slipper",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "cm-clear-chinos",
+   "product": "Stretch Chino Trousers",
+   "a": "gpt_oss",
+   "b": "single"
+  },
+  {
+   "case": "cm-worn-slipons",
+   "product": "Canvas Slip-On",
+   "a": "gpt_oss",
+   "b": "qwen"
+  }
+ ],
+ "5": [
+  {
+   "case": "cm-day47",
+   "product": "Performance Running Shorts",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "risk-serial-returner",
+   "product": "Organic Cotton Tee (3-Pack)",
+   "a": "gpt_oss",
+   "b": "single"
+  },
+  {
+   "case": "cm-clear-tee",
+   "product": "Organic Cotton Tee (3-Pack)",
+   "a": "qwen",
+   "b": "single"
+  },
+  {
+   "case": "wear-falling-apart",
+   "product": "Classic Leather Court Shoe",
+   "a": "single",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "defect-real-sole",
+   "product": "Classic Leather Court Shoe",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "cm-clear-hub",
+   "product": "USB-C Charging Hub",
+   "a": "single",
+   "b": "qwen"
+  },
+  {
+   "case": "final-sale-cm",
+   "product": "Wool Lounge Slipper",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "photo-ai-generated",
+   "product": "Classic Leather Court Shoe",
+   "a": "single",
+   "b": "qwen"
+  }
+ ],
+ "6": [
+  {
+   "case": "photo-ai-generated",
+   "product": "Classic Leather Court Shoe",
+   "a": "single",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "risk-address-ring",
+   "product": "Smart Fitness Band",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "wear-falling-apart",
+   "product": "Classic Leather Court Shoe",
+   "a": "single",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "nad-material",
+   "product": "Classic Leather Court Shoe",
+   "a": "single",
+   "b": "qwen"
+  },
+  {
+   "case": "cm-clear-chinos",
+   "product": "Stretch Chino Trousers",
+   "a": "single",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "photo-wrong-product-cookware",
+   "product": "Stainless Steel Cookware Set",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "photo-wrong-product-headphones",
+   "product": "Wireless Noise-Cancelling Headphones",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "damaged-no-damage-visible",
+   "product": "Classic Leather Court Shoe",
+   "a": "gpt_oss",
+   "b": "qwen"
+  }
+ ],
+ "7": [
+  {
+   "case": "cm-day47",
+   "product": "Performance Running Shorts",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "photo-wrong-product-cookware",
+   "product": "Stainless Steel Cookware Set",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "high-value-chair",
+   "product": "Ergonomic Office Chair",
+   "a": "qwen",
+   "b": "single"
+  },
+  {
+   "case": "photo-wrong-product-headphones",
+   "product": "Wireless Noise-Cancelling Headphones",
+   "a": "single",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "nad-material",
+   "product": "Classic Leather Court Shoe",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "cm-worn-shorts",
+   "product": "Performance Running Shorts",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "risk-address-ring",
+   "product": "Smart Fitness Band",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "cm-clear-pillow",
+   "product": "Memory Foam Pillow",
+   "a": "gpt_oss",
+   "b": "qwen"
+  }
+ ],
+ "8": [
+  {
+   "case": "cm-day47",
+   "product": "Performance Running Shorts",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "cm-day30-sweater",
+   "product": "Merino Crew Sweater",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "cm-worn-shorts",
+   "product": "Performance Running Shorts",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "photo-wrong-product-cookware",
+   "product": "Stainless Steel Cookware Set",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "photo-wrong-product-headphones",
+   "product": "Wireless Noise-Cancelling Headphones",
+   "a": "qwen",
+   "b": "single"
+  },
+  {
+   "case": "cm-clear-hub",
+   "product": "USB-C Charging Hub",
+   "a": "qwen",
+   "b": "single"
+  },
+  {
+   "case": "cm-clear-pillow",
+   "product": "Memory Foam Pillow",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "photo-photoshop-meta",
+   "product": "Classic Leather Court Shoe",
+   "a": "gpt_oss",
+   "b": "qwen"
+  }
+ ],
+ "9": [
+  {
+   "case": "cm-worn-slipons",
+   "product": "Canvas Slip-On",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "nad-material",
+   "product": "Classic Leather Court Shoe",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "photo-photoshop-meta",
+   "product": "Classic Leather Court Shoe",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "cm-clear-chinos",
+   "product": "Stretch Chino Trousers",
+   "a": "qwen",
+   "b": "single"
+  },
+  {
+   "case": "high-value-camera",
+   "product": "4K Action Camera",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "cm-worn-shorts",
+   "product": "Performance Running Shorts",
+   "a": "qwen",
+   "b": "gpt_oss"
+  },
+  {
+   "case": "final-sale-cm",
+   "product": "Wool Lounge Slipper",
+   "a": "gpt_oss",
+   "b": "qwen"
+  },
+  {
+   "case": "wear-soles",
+   "product": "Classic Leather Court Shoe",
+   "a": "qwen",
+   "b": "gpt_oss"
+  }
+ ]
+}

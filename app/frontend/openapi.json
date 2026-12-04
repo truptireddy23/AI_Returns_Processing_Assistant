@@ -670,6 +670,51 @@
         "title": "CaseOut",
         "type": "object"
       },
+      "CaseStats": {
+        "properties": {
+          "appearances": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/StudySystem"
+            },
+            "title": "Appearances",
+            "type": "object"
+          },
+          "both_bad": {
+            "title": "Both Bad",
+            "type": "integer"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "comparisons": {
+            "title": "Comparisons",
+            "type": "integer"
+          },
+          "wins": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/StudySystem"
+            },
+            "title": "Wins",
+            "type": "object"
+          }
+        },
+        "required": [
+          "case_id",
+          "comparisons",
+          "wins",
+          "appearances",
+          "both_bad"
+        ],
+        "title": "CaseStats",
+        "type": "object"
+      },
       "CheckOut": {
         "properties": {
           "clauses": {
@@ -776,6 +821,35 @@
         "title": "ClauseOut",
         "type": "object"
       },
+      "CommentOut": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "comment": {
+            "title": "Comment",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "comment",
+          "verdict",
+          "created_at"
+        ],
+        "title": "CommentOut",
+        "type": "object"
+      },
       "CountByKey": {
         "properties": {
           "count": {
@@ -862,6 +936,30 @@
           "decision"
         ],
         "title": "DecisionIn",
+        "type": "object"
+      },
+      "DemoReviewerState": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "DemoReviewerState",
         "type": "object"
       },
       "EscalationReason": {
@@ -1407,6 +1505,92 @@
         "title": "OverrideReason",
         "type": "string"
       },
+      "PairStats": {
+        "description": "Head to head: `x` and `y` in a fixed order (StudySystem order).",
+        "properties": {
+          "better_p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Better P"
+          },
+          "both_bad": {
+            "title": "Both Bad",
+            "type": "integer"
+          },
+          "comparisons": {
+            "title": "Comparisons",
+            "type": "integer"
+          },
+          "neither_trusted": {
+            "title": "Neither Trusted",
+            "type": "integer"
+          },
+          "ties": {
+            "title": "Ties",
+            "type": "integer"
+          },
+          "trust_p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trust P"
+          },
+          "trust_ties": {
+            "title": "Trust Ties",
+            "type": "integer"
+          },
+          "x": {
+            "$ref": "#/components/schemas/StudySystem"
+          },
+          "x_better": {
+            "title": "X Better",
+            "type": "integer"
+          },
+          "x_trusted": {
+            "title": "X Trusted",
+            "type": "integer"
+          },
+          "y": {
+            "$ref": "#/components/schemas/StudySystem"
+          },
+          "y_better": {
+            "title": "Y Better",
+            "type": "integer"
+          },
+          "y_trusted": {
+            "title": "Y Trusted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "comparisons",
+          "x_better",
+          "y_better",
+          "ties",
+          "both_bad",
+          "better_p",
+          "x_trusted",
+          "y_trusted",
+          "trust_ties",
+          "neither_trusted",
+          "trust_p"
+        ],
+        "title": "PairStats",
+        "type": "object"
+      },
       "PhotoEvidence": {
         "properties": {
           "camera": {
@@ -1812,6 +1996,68 @@
         "title": "Rate",
         "type": "object"
       },
+      "ResultsOut": {
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStats"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "comments": {
+            "items": {
+              "$ref": "#/components/schemas/CommentOut"
+            },
+            "title": "Comments",
+            "type": "array"
+          },
+          "median_seconds_per_comparison": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Seconds Per Comparison"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/PairStats"
+            },
+            "title": "Pairs",
+            "type": "array"
+          },
+          "participants": {
+            "title": "Participants",
+            "type": "integer"
+          },
+          "systems": {
+            "items": {
+              "$ref": "#/components/schemas/SystemStats"
+            },
+            "title": "Systems",
+            "type": "array"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "votes",
+          "participants",
+          "median_seconds_per_comparison",
+          "systems",
+          "pairs",
+          "cases",
+          "comments"
+        ],
+        "title": "ResultsOut",
+        "type": "object"
+      },
       "ReturnOut": {
         "properties": {
           "can_request_review": {
@@ -2189,6 +2435,127 @@
         "title": "SignupRequest",
         "type": "object"
       },
+      "StudyChoice": {
+        "enum": [
+          "a",
+          "b",
+          "tie",
+          "both_bad"
+        ],
+        "title": "StudyChoice",
+        "type": "string"
+      },
+      "StudySystem": {
+        "description": "The systems compared in the user study (app/user_study). Participants see\nonly \"Response A\" and \"Response B\"; these names are for the results page.",
+        "enum": [
+          "qwen",
+          "gpt_oss",
+          "single"
+        ],
+        "title": "StudySystem",
+        "type": "string"
+      },
+      "StudyTrust": {
+        "enum": [
+          "a",
+          "b",
+          "tie",
+          "neither"
+        ],
+        "title": "StudyTrust",
+        "type": "string"
+      },
+      "SystemStats": {
+        "properties": {
+          "both_bad": {
+            "title": "Both Bad",
+            "type": "integer"
+          },
+          "comparisons": {
+            "title": "Comparisons",
+            "type": "integer"
+          },
+          "distrusted": {
+            "title": "Distrusted",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "losses": {
+            "title": "Losses",
+            "type": "integer"
+          },
+          "system": {
+            "$ref": "#/components/schemas/StudySystem"
+          },
+          "ties": {
+            "title": "Ties",
+            "type": "integer"
+          },
+          "trust_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trust Rate"
+          },
+          "trusted": {
+            "title": "Trusted",
+            "type": "integer"
+          },
+          "win_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Rate"
+          },
+          "win_rate_ci95": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Rate Ci95"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "system",
+          "label",
+          "comparisons",
+          "wins",
+          "losses",
+          "ties",
+          "both_bad",
+          "win_rate",
+          "win_rate_ci95",
+          "trusted",
+          "distrusted",
+          "trust_rate"
+        ],
+        "title": "SystemStats",
+        "type": "object"
+      },
       "TestCard": {
         "properties": {
           "cvc": {
@@ -2332,6 +2699,68 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VoteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "better": {
+            "$ref": "#/components/schemas/StudyChoice"
+          },
+          "case_id": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "elapsed_ms": {
+            "anyOf": [
+              {
+                "maximum": 3600000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Ms"
+          },
+          "participant_id": {
+            "format": "uuid",
+            "title": "Participant Id",
+            "type": "string"
+          },
+          "system_a": {
+            "$ref": "#/components/schemas/StudySystem"
+          },
+          "system_b": {
+            "$ref": "#/components/schemas/StudySystem"
+          },
+          "trust": {
+            "$ref": "#/components/schemas/StudyTrust"
+          }
+        },
+        "required": [
+          "participant_id",
+          "case_id",
+          "system_a",
+          "system_b",
+          "better",
+          "trust"
+        ],
+        "title": "VoteIn",
         "type": "object"
       }
     }
@@ -2558,6 +2987,48 @@
         "summary": "Update Settings",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/auth/demo-reviewer": {
+      "get": {
+        "description": "Whether the one-click demo reviewer sign-in is available.",
+        "operationId": "demo_reviewer_state_api_auth_demo_reviewer_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoReviewerState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demo Reviewer State",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "Sign in as the demo reviewer without a password. Off unless DEMO_REVIEWER_EMAIL is set.",
+        "operationId": "demo_reviewer_login_api_auth_demo_reviewer_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demo Reviewer Login",
+        "tags": [
+          "auth"
         ]
       }
     },
@@ -3783,6 +4254,63 @@
         "summary": "Queue",
         "tags": [
           "review"
+        ]
+      }
+    },
+    "/api/user-study/results": {
+      "get": {
+        "description": "Aggregate results, public and live. Small by design (one row per answer), so\nthey're computed per request.",
+        "operationId": "results_api_user_study_results_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Results",
+        "tags": [
+          "user-study"
+        ]
+      }
+    },
+    "/api/user-study/votes": {
+      "post": {
+        "description": "Record one comparison. Sending the same participant and case again replaces\nthe earlier answer, so a retried request never counts twice.",
+        "operationId": "submit_vote_api_user_study_votes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Vote",
+        "tags": [
+          "user-study"
         ]
       }
     }
