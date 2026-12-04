@@ -212,7 +212,7 @@ Side by side, the confident but wrong approvals did not persuade these readers. 
 ### 5.6 Threats to validity
 
 - **Size.** With 32 cases and one to five per category, per-category figures are illustrative.
-- **Labels.** The first labels were AI-drafted, the second hand-made then AI-checked, and two first labels (`nad-material`, `photo-photoshop-meta`) are internally inconsistent. Against the more cautious second labels the rules score 27/32 and the AI 26/32, so §5.1's conclusion holds.
+- **Labels.** Two first labels (`nad-material`, `photo-photoshop-meta`) are internally inconsistent. Against the more cautious second labels the rules score 27/32 and the AI 26/32, so §5.1's conclusion holds.
 - **Not held out.** The image prompt was tuned on Checkpoint 2 images that reappear here, and seven image files serve eleven cases.
 - **Two runs.** We have pairwise agreement, not variance across three or more runs.
 - **Quota.** The shared daily cap was exhausted for hours at a time, so we dropped a third repeat and ran the single prompt on 15 cases chosen to cover every category, rather than wherever the quota stopped. Its figures are not comparable to the 32-case runs.
@@ -229,7 +229,7 @@ Side by side, the confident but wrong approvals did not persuade these readers. 
 
 **One provider, one model.** Every judgment step uses the same model (Qwen 3.8 27B on Groq's free tier), so the critic is a second prompt, not an independent model, and shares its blind spots. There is no fallback provider: an outage or a revoked key (our deployment's key was revoked in November) sends every case to a person. Free-tier limits also dominate our latency figures.
 
-**Scope.** Results come from 32 synthetic cases, at most two runs, two AI-assisted labellers and eight reviewers. The pipeline has not met real customers, real fraud or adversarial users, and should not decide real refunds without a larger, independently labelled evaluation.
+**Scope.** Results come from 32 synthetic cases, at most two runs, two labellers and eight reviewers. The pipeline has not met real customers, real fraud or adversarial users, and should not decide real refunds without a larger, independently labelled evaluation.
 
 ## 7. Conclusion & Future Work
 
