@@ -143,7 +143,7 @@ class CommentOut(BaseModel):
     created_at: datetime
 
 
-class ResultsOut(BaseModel):
+class StudySummary(BaseModel):
     votes: int
     participants: int
     median_seconds_per_comparison: float | None
@@ -151,6 +151,12 @@ class ResultsOut(BaseModel):
     pairs: list[PairStats]
     cases: list[CaseStats]
     comments: list[CommentOut]
+
+
+class ResultsOut(StudySummary):
+    """Human answers at the top level; the simulated pilot kept apart, never mixed in."""
+
+    simulated: StudySummary | None = None
 
 
 def sign_test(a: int, b: int) -> float | None:
@@ -184,7 +190,7 @@ def _winner(v: UserStudyVote, choice: str) -> StudySystem | None:
     return v.system_a if choice == "a" else v.system_b if choice == "b" else None
 
 
-def summarise(votes: list[UserStudyVote]) -> ResultsOut:
+def summarise(votes: list[UserStudyVote]) -> StudySummary:
     order = list(StudySystem)
     stats = {s: Counter[str]() for s in order}
     pairs: dict[tuple[StudySystem, StudySystem], Counter[str]] = {
@@ -256,7 +262,7 @@ def summarise(votes: list[UserStudyVote]) -> ResultsOut:
             )
         )
     elapsed = [v.elapsed_ms for v in votes if v.elapsed_ms is not None]
-    return ResultsOut(
+    return StudySummary(
         votes=len(votes),
         participants=len({v.participant_id for v in votes}),
         median_seconds_per_comparison=round(statistics.median(elapsed) / 1000, 1)
@@ -300,4 +306,6 @@ async def results(db: DbSession) -> ResultsOut:
     """Aggregate results, public and live. Small by design (one row per answer), so
     they're computed per request."""
     votes = list(await db.scalars(select(UserStudyVote).order_by(UserStudyVote.id)))
-    return summarise(votes)
+    human = summarise([v for v in votes if not v.simulated])
+    simulated = [v for v in votes if v.simulated]
+    return ResultsOut(**human.model_dump(), simulated=summarise(simulated) if simulated else None)

@@ -4,6 +4,7 @@ import type { components } from "@/lib/api-schema";
 
 export type StudySystem = components["schemas"]["StudySystem"];
 export type StudyResults = components["schemas"]["ResultsOut"];
+export type StudySummary = components["schemas"]["StudySummary"];
 export type Better = components["schemas"]["StudyChoice"];
 export type Trust = components["schemas"]["StudyTrust"];
 

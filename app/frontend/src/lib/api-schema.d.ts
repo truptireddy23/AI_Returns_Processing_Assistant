@@ -1224,7 +1224,10 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** ResultsOut */
+        /**
+         * ResultsOut
+         * @description Human answers at the top level; the simulated pilot kept apart, never mixed in.
+         */
         ResultsOut: {
             /** Cases */
             cases: components["schemas"]["CaseStats"][];
@@ -1236,6 +1239,7 @@ export interface components {
             pairs: components["schemas"]["PairStats"][];
             /** Participants */
             participants: number;
+            simulated?: components["schemas"]["StudySummary"] | null;
             /** Systems */
             systems: components["schemas"]["SystemStats"][];
             /** Votes */
@@ -1380,6 +1384,23 @@ export interface components {
          * @enum {string}
          */
         StudyChoice: "a" | "b" | "tie" | "both_bad";
+        /** StudySummary */
+        StudySummary: {
+            /** Cases */
+            cases: components["schemas"]["CaseStats"][];
+            /** Comments */
+            comments: components["schemas"]["CommentOut"][];
+            /** Median Seconds Per Comparison */
+            median_seconds_per_comparison: number | null;
+            /** Pairs */
+            pairs: components["schemas"]["PairStats"][];
+            /** Participants */
+            participants: number;
+            /** Systems */
+            systems: components["schemas"]["SystemStats"][];
+            /** Votes */
+            votes: number;
+        };
         /**
          * StudySystem
          * @description The systems compared in the user study (app/user_study). Participants see

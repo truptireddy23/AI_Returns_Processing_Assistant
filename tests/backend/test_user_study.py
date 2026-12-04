@@ -157,3 +157,38 @@ async def test_results_are_empty_before_anyone_takes_part(db_client: httpx.Async
     assert r["votes"] == 0 and r["participants"] == 0
     assert all(s["win_rate"] is None for s in r["systems"])
     assert all(p["better_p"] is None for p in r["pairs"])
+
+
+@pytest.mark.db
+async def test_simulated_answers_are_reported_apart_and_never_set_by_the_page(
+    db_client: httpx.AsyncClient, db_session: AsyncSession
+) -> None:
+    # A browser can't mark its own answer as simulated: the field isn't accepted.
+    res = await db_client.post("/api/user-study/votes", json=vote(simulated=True))
+    assert res.status_code == 422
+
+    await db_client.post("/api/user-study/votes", json=vote())
+    db_session.add(
+        UserStudyVote(
+            participant_id=uuid.uuid4(),
+            case_id="nad-material",
+            system_a="qwen",
+            system_b="gpt_oss",
+            better="a",
+            trust="a",
+            comment="persona answer",
+            simulated=True,
+        )
+    )
+    await db_session.commit()
+
+    r = (await db_client.get("/api/user-study/results")).json()
+    assert r["votes"] == 1 and r["participants"] == 1
+    assert all(c["comment"] != "persona answer" for c in r["comments"])
+    assert r["simulated"]["votes"] == 1
+    assert [c["comment"] for c in r["simulated"]["comments"]] == ["persona answer"]
+
+
+@pytest.mark.db
+async def test_no_simulated_block_without_simulated_answers(db_client: httpx.AsyncClient) -> None:
+    assert (await db_client.get("/api/user-study/results")).json()["simulated"] is None

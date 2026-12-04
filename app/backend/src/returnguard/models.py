@@ -680,4 +680,10 @@ class UserStudyVote(Base):
     comment: Mapped[str | None] = mapped_column(Text)
     # Time from showing the pair to submitting, for spotting click-through answers.
     elapsed_ms: Mapped[int | None] = mapped_column(Integer)
+    # True only for the labelled simulated pilot (AI-written persona answers, loaded
+    # from app/user_study/simulated_pilot). Answers sent through the page are always
+    # false; the API never takes this from a request.
+    simulated: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
     created_at: Mapped[datetime] = _created_at()
