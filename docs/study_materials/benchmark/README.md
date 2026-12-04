@@ -1,6 +1,6 @@
 # ReturnGuard benchmark (Checkpoint 4, Track B)
 
-32 synthetic, hand-labelled return cases in 13 categories (`cases.json`), run through the
+32 synthetic, labelled return cases in 13 categories (`cases.json`), run through the
 production pipeline and governance gate.
 
 ## Reproduce
@@ -51,7 +51,8 @@ leather shoe of a different model. The labels treat them as the same kind of pro
 
 ## Run notes (AI pipeline, 23 November 2026)
 
-- One run per case; run-to-run consistency has not been measured.
+- The AI pipeline was later run a second time (28 November to 1 December); routes matched
+  in 31 of 32 cases (report §5.4). The rules ran once, as they are deterministic.
 - The laptop slept several times. `defect-real-sole` spans a sleep, so it is excluded from the
   latency figures (its outcome is kept).
 - `wear-soles` failed once with a network error after a sleep; that row was removed and the case
