@@ -250,7 +250,7 @@ systems.
 | Final report (3,500–4,500 words) | [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) |
 | Benchmark runner, results and figures | [`docs/study_materials/benchmark/`](docs/study_materials/benchmark/), [`docs/figures/`](docs/figures/) |
 | Prompts used in the benchmark | [`app/prompts/`](app/prompts/) — summarized in Appendix A of the final report |
-| Slides | [`docs/ReturnGuard_Checkpoint4_Slides.pptx`](docs/ReturnGuard_Checkpoint4_Slides.pptx) |
+| Slides | [`docs/ReturnGuard_Checkpoint4_Slides.pdf`](docs/ReturnGuard_Checkpoint4_Slides.pdf) ([editable `.pptx`](docs/ReturnGuard_Checkpoint4_Slides.pptx)) |
 | Reproduce the benchmark | [`app/INSTALL.md` § Reproduce the benchmark](app/INSTALL.md#reproduce-the-benchmark) — `make benchmark-report` regenerates every number and figure |
 | Second labelling and agreement | [`docs/study_materials/benchmark/second_rater/`](docs/study_materials/benchmark/second_rater/) — 28/32 routes agree (κ = 0.76); Appendix B of the final report |
 | Reviewer study | [`docs/study_materials/reviewer_study/`](docs/study_materials/reviewer_study/) — questionnaire in Appendix B |
@@ -314,7 +314,7 @@ systems.
 │   ├── forum-post.md          # Forum submission draft
 │   ├── /evaluation/           # Verification record and behavior-risk audit
 │   ├── FINAL_REPORT.md        # Checkpoint 4 — final report
-│   ├── ReturnGuard_Checkpoint4_Slides.pptx # Checkpoint 4 presentation
+│   ├── ReturnGuard_Checkpoint4_Slides.pdf  # Checkpoint 4 presentation (editable .pptx alongside it)
 │   └── /study_materials/      # Checkpoint 4 — benchmark and reviewer-study materials
 ├── neon.ts                    # Neon services: Postgres + `return-photos` and `product-photos` buckets
 ├── /Photos/                   # (git-ignored) catalog photos to upload with `make product-photos`
