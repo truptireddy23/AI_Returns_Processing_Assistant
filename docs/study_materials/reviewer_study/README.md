@@ -18,8 +18,7 @@ The two versions propose different actions on four of them.
 
 Eight people outside the team, recruited by one author, completed the study; three have
 retail or customer-service experience. Their answers were collected outside the study page
-(the page's own database holds no completed response) and are recorded as given, without
-names. Team members did not take part.
+and are recorded as given, without names. Team members did not take part.
 
 | Cases where the actions differ (4) | Pipeline | Single prompt | *p* |
 |---|---|---|---|
